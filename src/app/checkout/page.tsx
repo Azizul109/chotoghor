@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, type ApiUser } from "@/lib/client/api";
+import { api } from "@/lib/client/api";
+import { useUser } from "@/lib/client/user";
 import { cart, useCart } from "@/lib/client/cart";
+import { saveRecentOrder } from "@/lib/client/recentOrders";
 import { useCatalog } from "@/lib/client/useCatalog";
 import { defaultDelivery, deliveryFee, districts } from "@/lib/delivery";
 import { formatPrice } from "@/lib/format";
@@ -15,15 +17,16 @@ export default function CheckoutPage() {
   const snap = useCatalog();
   const delivery = snap?.delivery ?? defaultDelivery;
   const [district, setDistrict] = useState("Dhaka");
-  const [user, setUser] = useState<ApiUser | null>(null);
+  const user = useUser();
+  const [savedPhone, setSavedPhone] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => { if (snap) cart.refresh(snap.products); }, [snap]);
   useEffect(() => {
-    if (!document.cookie.split("; ").includes("has_session=1")) return;
-    api<{ user: ApiUser }>("/api/v1/auth/me").then((d) => setUser(d.user)).catch(() => {});
-  }, []);
+    if (!user) return;
+    api<{ user: { phone: string | null } }>("/api/v1/account").then((d) => setSavedPhone(d.user.phone ?? "")).catch(() => {});
+  }, [user]);
 
   const fee = deliveryFee(district, subtotal, delivery);
   const total = subtotal + fee;
@@ -34,7 +37,7 @@ export default function CheckoutPage() {
     const f = new FormData(e.currentTarget);
     const phone = String(f.get("phone"));
     try {
-      const res = await api<{ order: { number: string } }>("/api/v1/orders", {
+      const res = await api<{ order: { number: string; total: number } }>("/api/v1/orders", {
         method: "POST",
         json: {
           items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
@@ -42,9 +45,9 @@ export default function CheckoutPage() {
           district, note: f.get("note") || "", paymentMethod: "cod",
         },
       });
-      sessionStorage.setItem("lastOrder", JSON.stringify({ number: res.order.number, phone }));
+      saveRecentOrder({ number: res.order.number, phone, total: res.order.total, placedAt: new Date().toISOString() });
       cart.clear();
-      router.push(`/order?n=${encodeURIComponent(res.order.number)}`);
+      router.push(`/order?n=${encodeURIComponent(res.order.number)}&placed=1`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not place your order");
       setBusy(false);
@@ -67,7 +70,7 @@ export default function CheckoutPage() {
         <h1 className="text-2xl font-bold text-brand">Checkout</h1>
         {!user && <p className="rounded bg-soft px-3 py-2 text-sm text-slate-600">Checking out as a guest. <Link href="/login" className="font-semibold text-accent hover:underline">Sign in</Link> to save your orders in your account.</p>}
         <label className="block text-sm font-medium">Full name<input name="name" required minLength={2} defaultValue={user?.name} key={`n-${user?.id}`} className={input} autoComplete="name" /></label>
-        <label className="block text-sm font-medium">Mobile number<input name="phone" required inputMode="tel" placeholder="01XXXXXXXXX" className={input} autoComplete="tel" /></label>
+        <label className="block text-sm font-medium">Mobile number<input name="phone" required inputMode="tel" placeholder="01XXXXXXXXX" defaultValue={savedPhone} key={`p-${savedPhone}`} className={input} autoComplete="tel" /></label>
         <label className="block text-sm font-medium">Email (optional)<input name="email" type="email" defaultValue={user?.email} key={`e-${user?.id}`} className={input} autoComplete="email" /></label>
         <label className="block text-sm font-medium">District
           <select value={district} onChange={(e) => setDistrict(e.target.value)} className={input}>{districts.map((d) => <option key={d}>{d}</option>)}</select>

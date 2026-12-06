@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { CatalogSnapshot } from "@/lib/catalog-types";
 
 let client: SupabaseClient | null = null;
+const CATALOG_BUCKET = process.env.SUPABASE_CATALOG_BUCKET ?? "catalog";
 
 function env() {
   // Accept pasted values like https://xxx.supabase.co/rest/v1/ and keep only the origin.
@@ -32,10 +33,63 @@ const ALLOWED = new Map([
   ["image/png", "png"],
 ]);
 
+export const IMAGE_MAX_BYTES = 400 * 1024; // hard cap per image (client aims for ~200 KB)
+const STORAGE_LIMIT_BYTES = Number(process.env.STORAGE_LIMIT_MB ?? 1024) * 1024 * 1024; // Supabase free plan = 1 GB
+const UPLOAD_BLOCK_AT = 0.9; // stop accepting uploads at 90% full
+
+let rulesApplied = false;
+/** Makes Supabase itself reject oversized or non-image uploads, even if the browser check is bypassed. */
+async function ensureImageBucketRules() {
+  if (rulesApplied) return;
+  const { bucket } = env();
+  const { error } = await supabase().storage.updateBucket(bucket, {
+    public: true,
+    fileSizeLimit: IMAGE_MAX_BYTES + 64 * 1024, // small allowance for multipart overhead
+    allowedMimeTypes: [...ALLOWED.keys()],
+  });
+  if (error) throw new Error(`Could not apply bucket rules: ${error.message}`);
+  rulesApplied = true;
+}
+
+type Entry = { id: string | null; name: string; metadata?: { size?: number } | null };
+
+async function sizeOf(bucket: string, folder: string, depth = 0): Promise<{ bytes: number; files: number }> {
+  let bytes = 0, files = 0;
+  for (let offset = 0; ; offset += 1000) {
+    const { data, error } = await supabase().storage.from(bucket).list(folder, { limit: 1000, offset });
+    if (error || !data?.length) break;
+    for (const e of data as Entry[]) {
+      if (e.id === null) {
+        if (depth < 4) { const r = await sizeOf(bucket, folder ? `${folder}/${e.name}` : e.name, depth + 1); bytes += r.bytes; files += r.files; }
+      } else { bytes += e.metadata?.size ?? 0; files++; }
+    }
+    if (data.length < 1000) break;
+  }
+  return { bytes, files };
+}
+
+let usageCache: { at: number; value: { usedBytes: number; limitBytes: number; files: number } } | null = null;
+
+/** Total bytes stored across the image and catalog buckets (cached for a minute). */
+export async function getStorageUsage(force = false) {
+  if (!force && usageCache && Date.now() - usageCache.at < 60_000) return usageCache.value;
+  const [a, b] = await Promise.all([sizeOf(env().bucket, ""), sizeOf(CATALOG_BUCKET, "").catch(() => ({ bytes: 0, files: 0 }))]);
+  const value = { usedBytes: a.bytes + b.bytes, limitBytes: STORAGE_LIMIT_BYTES, files: a.files + b.files };
+  usageCache = { at: Date.now(), value };
+  return value;
+}
+
 /** Creates a one-time upload URL so the browser can upload directly to storage. */
-export async function createImageUpload(contentType: string) {
+export async function createImageUpload(contentType: string, size: number) {
   const ext = ALLOWED.get(contentType);
   if (!ext) throw new Error("Only WebP, JPEG or PNG images are allowed");
+  if (size > IMAGE_MAX_BYTES) throw new Error(`Image is too large (${Math.round(size / 1024)} KB). Maximum is ${IMAGE_MAX_BYTES / 1024} KB`);
+  const usage = await getStorageUsage();
+  if (usage.usedBytes + size > usage.limitBytes * UPLOAD_BLOCK_AT) {
+    throw new Error(`Storage is ${Math.round((usage.usedBytes / usage.limitBytes) * 100)}% full. Delete unused images before uploading more`);
+  }
+  await ensureImageBucketRules();
+  usageCache = null; // next read recounts
   const { bucket } = env();
   const path = `products/${new Date().getUTCFullYear()}/${crypto.randomUUID()}.${ext}`;
   const { data, error } = await supabase().storage.from(bucket).createSignedUploadUrl(path);
@@ -51,7 +105,6 @@ export async function deleteImages(urlsOrPaths: string[]) {
 }
 
 // The image bucket only accepts images, so the JSON snapshot lives in its own small public bucket.
-const CATALOG_BUCKET = process.env.SUPABASE_CATALOG_BUCKET ?? "catalog";
 let catalogBucketReady = false;
 
 async function ensureCatalogBucket() {

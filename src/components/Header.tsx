@@ -1,25 +1,46 @@
 import Link from "next/link";
 import { site } from "@/config/site";
-import { AccountLinks } from "./AccountLinks";
+import { getCategories } from "@/lib/catalog";
+import { AccountMenu } from "./AccountMenu";
 import { CartButton } from "./CartButton";
+import { CategoryNav } from "./CategoryNav";
+import { TruckIcon } from "./Icons";
+import { MobileMenu } from "./MobileMenu";
+import { SearchBox } from "./SearchBox";
 
-export function Header() {
+let memo: Promise<{ slug: string; name: string }[]> | null = null;
+// Categories come from the database; in production builds fetch them once instead of once per page.
+function categories() {
+  const load = () => getCategories().then((c) => c.map(({ slug, name }) => ({ slug, name }))).catch(() => []);
+  if (process.env.NODE_ENV !== "production") return load();
+  return (memo ??= load());
+}
+
+export async function Header() {
+  const cats = await categories();
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
-        <Link href="/" className="text-xl font-bold tracking-tight text-brand">{site.name}</Link>
-        <form action="/shop" className="ml-auto hidden flex-1 max-w-md sm:block">
-          <input name="q" placeholder="Search products" aria-label="Search products" className="w-full rounded-full border border-slate-300 bg-soft px-4 py-2 text-sm outline-none focus:border-brand" />
-        </form>
-        <nav className="ml-auto flex items-center gap-4 text-sm font-medium sm:ml-0">
-          <Link href="/shop" className="hover:text-brand">Shop</Link>
-          <Link href="/order" className="hidden hover:text-brand sm:inline">Track order</Link>
-          <Link href="/category/baby-kids" className="hidden hover:text-brand md:inline">Baby</Link>
-          <Link href="/category/home-decor" className="hidden hover:text-brand md:inline">Decor</Link>
-          <AccountLinks />
-          <CartButton />
-        </nav>
+    <header className="sticky top-0 z-40 bg-white shadow-sm">
+      <div className="bg-brand text-xs text-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-center gap-2 px-4 py-1.5 sm:justify-start">
+          <TruckIcon /> <span>Delivery across Bangladesh<span className="hidden sm:inline"> · Cash on delivery available</span></span>
+        </div>
       </div>
+
+      <div className="relative border-b border-slate-200">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+          <MobileMenu categories={cats} />
+          <Link href="/" className="text-xl font-bold tracking-tight text-brand">{site.name}</Link>
+          <SearchBox className="mx-4 hidden flex-1 md:block" />
+          <div className="ml-auto flex items-center gap-1 md:ml-0">
+            <Link href="/order" className="hidden rounded-full px-3 py-2 text-sm font-medium text-slate-700 hover:bg-soft hover:text-brand sm:block">Track order</Link>
+            <AccountMenu />
+            <CartButton />
+          </div>
+        </div>
+        <div className="px-4 pb-3 md:hidden"><SearchBox /></div>
+      </div>
+
+      <div className="border-b border-slate-200 bg-white"><CategoryNav categories={cats} /></div>
     </header>
   );
 }

@@ -45,6 +45,18 @@ ck("confirmation page with order number", /^CH-\d{6}-[A-Z0-9]{5}$/.test(number ?
 const stored = await page.evaluate(() => localStorage.getItem("cart:v1"));
 ck("cart emptied after order", stored === "[]", String(stored));
 
+// "Track order" in the header must show this order again (remembered on this device)
+await page.getByRole("link", { name: "Track order" }).first().click();
+await page.waitForURL("**/order");
+await page.getByText("Your orders on this device").waitFor();
+ck("Track order lists the order placed on this device", (await page.getByText(number).count()) >= 1);
+await page.getByText(number).first().click();
+await page.getByText("Order placed").first().waitFor({ timeout: 15000 });
+ck("clicking it opens the order without retyping anything", (await page.getByRole("heading", { name: `Order ${number}` }).count()) === 1);
+await page.reload();
+await page.getByRole("heading", { name: `Order ${number}` }).waitFor({ timeout: 15000 });
+ck("order still there after page reload", true);
+
 // tracking from a fresh session using number + phone
 const p2 = await (await browser.newContext()).newPage();
 await p2.goto(`${base}/order`);

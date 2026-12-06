@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, uploadImage } from "@/lib/client/api";
+import { api, IMAGE_RULES, uploadImage } from "@/lib/client/api";
 
 type Cat = { id: string; name: string };
 export type ProductInput = {
@@ -30,12 +30,20 @@ export function ProductForm({ initial }: { initial: ProductInput }) {
 
   async function onFiles(files: FileList | null) {
     if (!files?.length) return;
-    setUploading(true); setError("");
-    try {
-      const urls: string[] = [];
-      for (const file of Array.from(files).slice(0, 8 - f.images.length)) urls.push(await uploadImage(file));
-      set("images", [...f.images, ...urls]);
-    } catch (e) { setError(e instanceof Error ? e.message : "Upload failed"); }
+    setUploading(true); setError(""); setNote("");
+    const urls: string[] = [];
+    const notes: string[] = [];
+    const errors: string[] = [];
+    const room = 8 - f.images.length;
+    const picked = Array.from(files);
+    if (picked.length > room) errors.push(`Only ${room} more image${room === 1 ? "" : "s"} allowed (max 8 per product)`);
+    for (const file of picked.slice(0, room)) {
+      try { const r = await uploadImage(file); urls.push(r.url); notes.push(r.note); }
+      catch (e) { errors.push(e instanceof Error ? e.message : "Upload failed"); }
+    }
+    if (urls.length) setF((p) => ({ ...p, images: [...p.images, ...urls] }));
+    if (notes.length) setNote(`Uploaded: ${notes.join("; ")}`);
+    if (errors.length) setError(errors.join(". "));
     setUploading(false);
   }
 
@@ -97,7 +105,7 @@ export function ProductForm({ initial }: { initial: ProductInput }) {
             </label>
           )}
         </div>
-        <p className="mt-1 text-xs text-slate-500">Images are resized and converted to WebP in your browser before upload.</p>
+        <p className="mt-1 text-xs text-slate-500">JPG, PNG or WebP, at least {IMAGE_RULES.minSide}px on the short side. Photos are resized to {IMAGE_RULES.maxSide}px and compressed to about {Math.round(IMAGE_RULES.targetBytes / 1024)} KB automatically to save storage.</p>
       </div>
 
       <div className="flex gap-6 text-sm">

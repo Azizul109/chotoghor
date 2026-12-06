@@ -1,12 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { api, type ApiUser } from "@/lib/client/api";
+import { setUser } from "@/lib/client/user";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
+  const params = useSearchParams();
+  // Only allow same-site relative paths as the post-login destination.
+  const next = params.get("next");
+  const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : null;
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -20,7 +25,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         ? { email: f.get("email"), password: f.get("password") }
         : { name: f.get("name"), email: f.get("email"), phone: f.get("phone") || undefined, password: f.get("password") };
       const { user } = await api<{ user: ApiUser }>(`/api/v1/auth/${mode}`, { method: "POST", json: body });
-      router.push(user.role === "admin" ? "/admin" : "/");
+      setUser(user);
+      router.push(safeNext ?? (user.role === "admin" ? "/admin" : "/"));
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
@@ -45,7 +51,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         <button disabled={busy} className="w-full rounded-full bg-brand px-6 py-3 font-semibold text-white disabled:opacity-60">{busy ? "Please wait..." : mode === "login" ? "Sign in" : "Create account"}</button>
       </form>
       <p className="mt-4 text-sm text-slate-600">
-        {mode === "login" ? <>New here? <Link href="/register" className="text-accent hover:underline">Create an account</Link></> : <>Already registered? <Link href="/login" className="text-accent hover:underline">Sign in</Link></>}
+        {mode === "login" ? <>New here? <Link href={safeNext ? `/register?next=${encodeURIComponent(safeNext)}` : "/register"} className="text-accent hover:underline">Create an account</Link></> : <>Already registered? <Link href={safeNext ? `/login?next=${encodeURIComponent(safeNext)}` : "/login"} className="text-accent hover:underline">Sign in</Link></>}
       </p>
     </div>
   );
