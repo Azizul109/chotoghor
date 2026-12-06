@@ -1,12 +1,13 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { normalizePhone } from "@/lib/delivery";
-import { clientIp, json, rateLimit, readSession } from "@/lib/server/auth";
+import { ADMIN_SHOPPING_ERROR, clientIp, json, rateLimit, readSession } from "@/lib/server/auth";
 
 // Adds a guest order to the signed-in customer's account (needs order number + phone).
 export async function POST(req: Request) {
   const s = await readSession(req);
   if (!s) return json({ error: "Please sign in first" }, 401);
+  if (s.role === "admin") return json({ error: ADMIN_SHOPPING_ERROR }, 403);
   if (!(await rateLimit(`claim:${clientIp(req)}`, 15, 900))) return json({ error: "Too many attempts. Try again later." }, 429);
   const body = (await req.json().catch(() => null)) as { number?: string; phone?: string } | null;
   const number = (body?.number ?? "").trim().toUpperCase();

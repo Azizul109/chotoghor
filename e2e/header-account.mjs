@@ -40,7 +40,7 @@ const menu = page.getByRole("menu");
 await menu.waitFor();
 ck("dropdown shows name and email", (await menu.innerText()).includes("Md Azizul Test") && (await menu.innerText()).includes(`zz-${tag}@test.local`));
 const items = await menu.getByRole("menuitem").allInnerTexts();
-ck("dropdown items: My account, My orders, Track an order, Sign out (no Admin for customers)", JSON.stringify(items) === JSON.stringify(["My account", "My orders", "Track an order", "Sign out"]), items.join(" | "));
+ck("dropdown items: My account, My orders, Wishlist, Track an order, Sign out (no Admin for customers)", JSON.stringify(items) === JSON.stringify(["My account", "My orders", "Wishlist", "Track an order", "Sign out"]), items.join(" | "));
 await shot("2-dropdown");
 await page.keyboard.press("Escape");
 ck("Escape closes the dropdown", (await menu.count()) === 0);

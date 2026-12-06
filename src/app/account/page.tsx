@@ -63,7 +63,7 @@ export default function AccountOverview() {
         <p className="text-sm text-slate-500">Member since {new Date(p.createdAt).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</p>
       </div>
 
-      <section className="rounded-xl border border-slate-200 p-5">
+      {p.role !== "admin" && <section className="rounded-xl border border-slate-200 p-5">
         <div className="flex items-center justify-between"><h2 className="font-semibold">Recent orders</h2><Link href="/account/orders" className="text-sm text-accent hover:underline">View all</Link></div>
         {orders === null ? <p className="mt-3 text-sm text-slate-500">Loading...</p> : orders.length === 0 ? (
           <p className="mt-3 text-sm text-slate-600">No orders yet. <Link href="/shop" className="font-semibold text-accent hover:underline">Start shopping</Link>, or add a guest order from <Link href="/account/orders" className="underline">My orders</Link>.</p>
@@ -79,7 +79,7 @@ export default function AccountOverview() {
             ))}
           </ul>
         )}
-      </section>
+      </section>}
 
       <section className="rounded-xl border border-slate-200 p-5">
         <h2 className="font-semibold">Profile</h2>

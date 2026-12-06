@@ -1,6 +1,6 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
-import { json, rateLimit, readSession } from "@/lib/server/auth";
+import { ADMIN_SHOPPING_ERROR, json, rateLimit, readSession } from "@/lib/server/auth";
 import { firstIssue, reviewSchema } from "@/lib/server/validation";
 
 const { reviews, users, orders, orderItems } = schema;
@@ -20,7 +20,7 @@ export async function GET(req: Request) {
   const session = await readSession(req);
   let mine: { status: string; rating: number; body: string } | null = null;
   let canReview = false;
-  if (session) {
+  if (session && session.role !== "admin") {
     const [m] = await db.select({ status: reviews.status, rating: reviews.rating, body: reviews.body }).from(reviews).where(and(eq(reviews.productId, productId), eq(reviews.userId, session.sub))).limit(1);
     mine = m ?? null;
     if (!m) {
@@ -39,6 +39,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const session = await readSession(req);
   if (!session) return json({ error: "Sign in to write a review" }, 401);
+  if (session.role === "admin") return json({ error: ADMIN_SHOPPING_ERROR }, 403);
   if (!(await rateLimit(`review:${session.sub}`, 10, 3600))) return json({ error: "Too many reviews. Try again later." }, 429);
   const parsed = reviewSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return json({ error: firstIssue(parsed.error) }, 400);

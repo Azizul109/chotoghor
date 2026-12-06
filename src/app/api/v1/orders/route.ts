@@ -1,5 +1,5 @@
 import { getStoreSettings } from "@/lib/catalog";
-import { clientIp, json, rateLimit, readSession } from "@/lib/server/auth";
+import { ADMIN_SHOPPING_ERROR, clientIp, isAdminSession, json, rateLimit, readSession } from "@/lib/server/auth";
 import { OrderError, createOrder } from "@/lib/server/orders";
 import { refreshCatalog } from "@/lib/server/publish";
 import { firstIssue, orderSchema } from "@/lib/server/validation";
@@ -16,6 +16,7 @@ export async function POST(req: Request) {
   if (store.ordersPaused) return json({ error: store.message }, 503);
 
   const session = await readSession(req);
+  if (isAdminSession(session)) return json({ error: ADMIN_SHOPPING_ERROR }, 403);
   try {
     const { order, items } = await createOrder({ ...d, userId: session?.sub ?? null });
     await refreshCatalog(); // stock changed

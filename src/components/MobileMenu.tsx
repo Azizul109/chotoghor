@@ -35,9 +35,19 @@ export function MobileMenu({ categories }: { categories: { slug: string; name: s
           <Link href="/order" className={row}>Track an order</Link>
           {user ? (
             <>
-              <Link href="/account" className={row}>My account</Link>
-              <Link href="/account/orders" className={row}>My orders</Link>
-              {user.role === "admin" && <Link href="/admin" className={`${row} text-accent`}>Admin panel</Link>}
+              {user.role === "admin" ? (
+                <>
+                  <Link href="/admin" className={`${row} text-accent`}>Admin panel</Link>
+                  <Link href="/admin/orders" className={row}>Manage orders</Link>
+                  <Link href="/account" className={row}>Profile &amp; password</Link>
+                </>
+              ) : (
+                <>
+                  <Link href="/account" className={row}>My account</Link>
+                  <Link href="/account/orders" className={row}>My orders</Link>
+                  <Link href="/account/wishlist" className={row}>Wishlist</Link>
+                </>
+              )}
               <button onClick={async () => { await signOut(); router.push("/"); }} className={`${row} w-full text-left text-red-600`}>Sign out</button>
             </>
           ) : (

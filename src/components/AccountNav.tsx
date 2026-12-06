@@ -19,6 +19,8 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   const user = useUser();
 
   useEffect(() => { if (user === null) router.replace(`/login?next=${encodeURIComponent(path)}`); }, [user, router, path]);
+  // Admins only have a profile page here; the customer pages (orders, wishlist) are not for them.
+  useEffect(() => { if (user?.role === "admin" && path !== "/account") router.replace("/account"); }, [user, router, path]);
   if (!user) return <p className="p-10 text-center text-slate-500">Loading your account...</p>;
 
   return (
@@ -29,7 +31,8 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           <div className="min-w-0"><p className="truncate font-semibold">{user.name}</p><p className="truncate text-xs text-slate-500">{user.email}</p></div>
         </div>
         <nav aria-label="Account" className="flex gap-2 overflow-x-auto md:flex-col">
-          {tabs.map((t) => (
+          {user.role === "admin" && <Link href="/admin" className="whitespace-nowrap rounded-lg bg-brand px-3 py-2 text-sm font-medium text-white">Back to admin panel</Link>}
+          {(user.role === "admin" ? tabs.slice(0, 1) : tabs).map((t) => (
             <Link key={t.href} href={t.href} aria-current={path === t.href ? "page" : undefined}
               className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium ${path === t.href ? "bg-brand text-white" : "bg-soft text-slate-700 hover:bg-slate-200"}`}>{t.label}</Link>
           ))}

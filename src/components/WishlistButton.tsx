@@ -2,10 +2,12 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { useUser } from "@/lib/client/user";
 import { useWishlist } from "@/lib/client/wishlist";
 
 export function WishlistButton({ productId }: { productId: string }) {
   const { ids, signedIn, toggle } = useWishlist();
+  const user = useUser();
   const router = useRouter();
   const path = usePathname();
   const [err, setErr] = useState("");
@@ -17,6 +19,7 @@ export function WishlistButton({ productId }: { productId: string }) {
     setErr("");
     try { await toggle(productId); } catch { setErr("Could not update your wishlist"); }
   }
+  if (user?.role === "admin") return null; // admins run the shop, they do not shop
   return (
     <div>
       <button type="button" onClick={click} aria-pressed={saved} disabled={signedIn === undefined} className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-soft disabled:opacity-60">

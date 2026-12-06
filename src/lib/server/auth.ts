@@ -91,6 +91,10 @@ export async function requireAdmin(req: Request): Promise<Session | Response> {
   return s;
 }
 
+/** Shopping features (orders, wishlist, reviews) belong to customer accounts only. */
+export const ADMIN_SHOPPING_ERROR = "Admin accounts are for running the shop and cannot shop. Sign out (or use a separate customer account) to place or manage customer orders.";
+export const isAdminSession = (s: Session | null) => s?.role === "admin";
+
 export function json(data: unknown, status = 200, headers?: HeadersInit) {
   return Response.json(data, { status, headers });
 }

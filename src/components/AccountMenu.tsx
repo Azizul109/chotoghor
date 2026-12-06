@@ -57,10 +57,20 @@ export function AccountMenu() {
             </div>
           </div>
           <nav className="mt-2" onClick={() => setOpen(false)}>
-            <Link role="menuitem" href="/account" className={item}>My account</Link>
-            <Link role="menuitem" href="/account/orders" className={item}>My orders</Link>
-            <Link role="menuitem" href="/order" className={item}>Track an order</Link>
-            {user.role === "admin" && <Link role="menuitem" href="/admin" className={`${item} font-medium text-accent`}>Admin panel</Link>}
+            {user.role === "admin" ? (
+              <>
+                <Link role="menuitem" href="/admin" className={`${item} font-medium text-accent`}>Admin panel</Link>
+                <Link role="menuitem" href="/admin/orders" className={item}>Manage orders</Link>
+                <Link role="menuitem" href="/account" className={item}>Profile &amp; password</Link>
+              </>
+            ) : (
+              <>
+                <Link role="menuitem" href="/account" className={item}>My account</Link>
+                <Link role="menuitem" href="/account/orders" className={item}>My orders</Link>
+                <Link role="menuitem" href="/account/wishlist" className={item}>Wishlist</Link>
+                <Link role="menuitem" href="/order" className={item}>Track an order</Link>
+              </>
+            )}
           </nav>
           <button
             role="menuitem"

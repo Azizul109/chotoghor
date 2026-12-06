@@ -20,7 +20,9 @@
     "restore": "node --env-file-if-exists=.env.local --import tsx scripts/restore.mts",
     "e2e:admin": "node --env-file-if-exists=.env.local e2e/admin-orders.mjs",
     "e2e:phase6": "node --env-file-if-exists=.env.local e2e/phase6-api.mjs",
-    "seed:extra": "node --env-file-if-exists=.env.local --import tsx scripts/seed-extra.mts"
+    "seed:extra": "node --env-file-if-exists=.env.local --import tsx scripts/seed-extra.mts",
+    "e2e:storefront": "node --env-file-if-exists=.env.local e2e/storefront.mjs",
+    "e2e:admin-separation": "node --env-file-if-exists=.env.local e2e/admin-separation.mjs"
   },
   "dependencies": {
     "@neon/config": "^1.14.17",

@@ -68,6 +68,16 @@ export default function CheckoutPage() {
     }
   }
 
+  if (user?.role === "admin") {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-24 text-center">
+        <h1 className="text-2xl font-bold text-brand">Admins cannot place orders</h1>
+        <p className="mt-3 text-slate-600">You are signed in as an admin. To test the shop as a customer, sign out and check out as a guest, or use a separate customer account.</p>
+        <Link href="/admin/orders" className="mt-6 inline-block rounded-full bg-brand px-6 py-3 font-semibold text-white">Go to orders</Link>
+      </div>
+    );
+  }
+
   if (items.length === 0) {
     return (
       <div className="mx-auto max-w-xl px-4 py-24 text-center">
