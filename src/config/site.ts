@@ -2,6 +2,7 @@
 export const site = {
   name: "Chotoghor",
   tagline: "Home decor, lifestyle and baby essentials delivered across Bangladesh",
+  taglineBn: "বাংলাদেশজুড়ে হোম ডেকর, লাইফস্টাইল ও বাচ্চার প্রয়োজনীয় পণ্য, হোম ডেলিভারিতে",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   currency: "BDT",
   currencySymbol: "৳",

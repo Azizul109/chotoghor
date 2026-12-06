@@ -17,4 +17,9 @@ export const statusLabel: Record<OrderStatus, string> = {
   delivered: "Delivered", cancelled: "Cancelled", returned: "Returned",
 };
 
+export const statusLabelBn: Record<OrderStatus, string> = {
+  pending: "অর্ডার করা হয়েছে", confirmed: "নিশ্চিত হয়েছে", packed: "প্যাক করা হয়েছে", shipped: "পাঠানো হয়েছে",
+  delivered: "ডেলিভারি হয়েছে", cancelled: "বাতিল হয়েছে", returned: "ফেরত এসেছে",
+};
+
 export const canTransition = (from: OrderStatus, to: OrderStatus) => transitions[from]?.includes(to) ?? false;

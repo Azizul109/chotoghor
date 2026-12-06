@@ -9,6 +9,7 @@ import { Stars } from "@/components/Stars";
 import { WishlistButton } from "@/components/WishlistButton";
 import { site } from "@/config/site";
 import { getProductBySlug, getProducts } from "@/lib/catalog";
+import { Pick, T } from "@/lib/i18n";
 
 export const dynamicParams = false;
 
@@ -56,25 +57,25 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     <div className="mx-auto max-w-6xl px-4 py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <nav className="text-sm text-slate-500">
-        <Link href="/" className="hover:text-brand">Home</Link>
-        {p.categorySlug && <> / <Link href={`/category/${p.categorySlug}`} className="hover:text-brand">{p.categoryName}</Link></>} / {p.name}
+        <Link href="/" className="hover:text-brand"><T en="Home" bn="হোম" /></Link>
+        {p.categorySlug && <> / <Link href={`/category/${p.categorySlug}`} className="hover:text-brand"><Pick en={p.categoryName} bn={p.categoryNameBn} /></Link></>} / <Pick en={p.name} bn={p.nameBn} />
       </nav>
       <div className="mt-4 grid gap-8 md:grid-cols-2">
         <div>
           <div className="relative aspect-square overflow-hidden rounded-xl border border-slate-200 bg-soft">
-            <ProductImage src={p.image} name={p.name} priority sizes="(min-width:768px) 50vw, 100vw" />
+            <ProductImage src={p.image} name={p.name} nameBn={p.nameBn} priority sizes="(min-width:768px) 50vw, 100vw" />
           </div>
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">{p.name}</h1>
+          <h1 className="text-2xl font-bold text-slate-900"><Pick en={p.name} bn={p.nameBn} /></h1>
           {p.ratingCount ? <div className="mt-2"><Stars value={p.ratingAvg ?? 0} count={p.ratingCount} size={16} /></div> : null}
-          {p.shortDescription && <p className="mt-2 text-slate-600">{p.shortDescription}</p>}
-          <div className="mt-5"><LiveOffer initial={{ id: p.id, slug: p.slug, name: p.name, image: p.image, price: p.price, compareAtPrice: p.compareAtPrice, stock: p.stock, variantLabel: p.variantLabel, variants: p.variants }} /></div>
+          {p.shortDescription && <p className="mt-2 text-slate-600"><Pick en={p.shortDescription} bn={p.shortDescriptionBn} /></p>}
+          <div className="mt-5"><LiveOffer initial={{ id: p.id, slug: p.slug, name: p.name, nameBn: p.nameBn, image: p.image, price: p.price, compareAtPrice: p.compareAtPrice, stock: p.stock, variantLabel: p.variantLabel, variantLabelBn: p.variantLabelBn, variants: p.variants }} /></div>
           <div className="mt-4"><WishlistButton productId={p.id} /></div>
           {p.description && (
             <div className="mt-8">
-              <h2 className="font-semibold text-brand">Description</h2>
-              <p className="mt-2 whitespace-pre-line text-slate-700">{p.description}</p>
+              <h2 className="font-semibold text-brand"><T en="Description" bn="বিবরণ" /></h2>
+              <p className="mt-2 whitespace-pre-line text-slate-700"><Pick en={p.description} bn={p.descriptionBn} /></p>
             </div>
           )}
         </div>
@@ -82,7 +83,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <Reviews productId={p.id} />
       {related.length > 0 && (
         <section className="mt-14">
-          <h2 className="mb-4 text-xl font-bold text-brand">You may also like</h2>
+          <h2 className="mb-4 text-xl font-bold text-brand"><T en="You may also like" bn="আপনার পছন্দ হতে পারে" /></h2>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{related.map((r) => <ProductCard key={r.id} product={r} />)}</div>
         </section>
       )}

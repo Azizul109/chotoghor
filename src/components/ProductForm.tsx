@@ -6,14 +6,14 @@ import { api, IMAGE_RULES, uploadImage } from "@/lib/client/api";
 
 type Cat = { id: string; name: string };
 export type ProductInput = {
-  id?: string; name: string; slug: string; shortDescription: string; description: string; categoryId: string;
+  id?: string; name: string; nameBn: string; shortDescriptionBn: string; descriptionBn: string; variantLabelBn: string; slug: string; shortDescription: string; description: string; categoryId: string;
   price: string; compareAtPrice: string; sku: string; stock: string; images: string[]; tags: string; isActive: boolean; isFeatured: boolean;
   seoTitle: string; seoDescription: string; variantLabel: string;
   variants: { id?: string; label: string; sku: string; price: string; stock: string; isActive: boolean }[];
 };
 
 export const emptyProduct: ProductInput = {
-  name: "", slug: "", shortDescription: "", description: "", categoryId: "", price: "", compareAtPrice: "", sku: "", stock: "0",
+  name: "", nameBn: "", shortDescriptionBn: "", descriptionBn: "", variantLabelBn: "", slug: "", shortDescription: "", description: "", categoryId: "", price: "", compareAtPrice: "", sku: "", stock: "0",
   images: [], tags: "", isActive: true, isFeatured: false, seoTitle: "", seoDescription: "", variantLabel: "", variants: [],
 };
 
@@ -54,7 +54,7 @@ export function ProductForm({ initial }: { initial: ProductInput }) {
     e.preventDefault();
     setBusy(true); setError(""); setNote("");
     const body = {
-      name: f.name, slug: f.slug, shortDescription: f.shortDescription, description: f.description,
+      name: f.name, nameBn: f.nameBn, shortDescriptionBn: f.shortDescriptionBn, descriptionBn: f.descriptionBn, variantLabelBn: f.variantLabelBn, slug: f.slug, shortDescription: f.shortDescription, description: f.description,
       categoryId: f.categoryId || null, price: Number(f.price), compareAtPrice: f.compareAtPrice ? Number(f.compareAtPrice) : null,
       sku: f.sku, stock: Number(f.stock), images: f.images,
       tags: f.tags.split(",").map((t) => t.trim()).filter(Boolean), isActive: f.isActive, isFeatured: f.isFeatured,
@@ -75,6 +75,7 @@ export function ProductForm({ initial }: { initial: ProductInput }) {
     <form onSubmit={save} className="space-y-5">
       <h1 className="text-2xl font-bold text-brand">{f.id ? "Edit product" : "New product"}</h1>
       <label className={label}>Name<input required className={input} value={f.name} onChange={(e) => set("name", e.target.value)} /></label>
+      <label className={label}>Name in Bangla (বাংলা, optional)<input lang="bn" className={input} value={f.nameBn} onChange={(e) => set("nameBn", e.target.value)} placeholder="বাংলা নাম" /></label>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className={label}>Category
           <select className={input} value={f.categoryId} onChange={(e) => set("categoryId", e.target.value)}>
@@ -89,6 +90,12 @@ export function ProductForm({ initial }: { initial: ProductInput }) {
       </div>
       <label className={label}>Short description<input className={input} value={f.shortDescription} onChange={(e) => set("shortDescription", e.target.value)} /></label>
       <label className={label}>Description<textarea rows={6} className={input} value={f.description} onChange={(e) => set("description", e.target.value)} /></label>
+      <details className="rounded-lg border border-slate-200 p-3" open={Boolean(f.shortDescriptionBn || f.descriptionBn)}>
+        <summary className="cursor-pointer text-sm font-medium">Bangla text (বাংলা, optional)</summary>
+        <p className="mt-1 text-xs text-slate-500">Shown to customers who pick বাংলা. Anything left empty falls back to the English text.</p>
+        <label className={`${label} mt-3`}>Short description in Bangla<input lang="bn" className={input} value={f.shortDescriptionBn} onChange={(e) => set("shortDescriptionBn", e.target.value)} /></label>
+        <label className={`${label} mt-3`}>Description in Bangla<textarea lang="bn" rows={6} className={input} value={f.descriptionBn} onChange={(e) => set("descriptionBn", e.target.value)} /></label>
+      </details>
       <div className="rounded-lg border border-slate-200 p-3">
         <div className="flex items-center justify-between gap-3">
           <p className={label}>Sizes / colours (optional)</p>
@@ -97,6 +104,7 @@ export function ProductForm({ initial }: { initial: ProductInput }) {
         {hasVariants ? (
           <>
             <label className={`${label} mt-3 max-w-xs`}>Heading shown to customers<input className={input} value={f.variantLabel} onChange={(e) => set("variantLabel", e.target.value)} placeholder="Size, Colour, Age..." /></label>
+            <label className={`${label} mt-3 max-w-xs`}>Heading in Bangla (optional)<input lang="bn" className={input} value={f.variantLabelBn} onChange={(e) => set("variantLabelBn", e.target.value)} placeholder="সাইজ, রং, বয়স..." /></label>
             <div className="mt-3 space-y-2">
               {f.variants.map((v, i) => (
                 <div key={v.id ?? i} className="grid grid-cols-12 items-end gap-2 text-sm">

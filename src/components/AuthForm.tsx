@@ -5,8 +5,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { api, type ApiUser } from "@/lib/client/api";
 import { setUser } from "@/lib/client/user";
+import { useLang } from "@/lib/i18n";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
+  const { t } = useLang();
   const router = useRouter();
   const params = useSearchParams();
   // Only allow same-site relative paths as the post-login destination.
@@ -29,7 +31,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       router.push(safeNext ?? (user.role === "admin" ? "/admin" : "/"));
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : t("Something went wrong", "কিছু একটা সমস্যা হয়েছে"));
       setBusy(false);
     }
   }
@@ -37,21 +39,21 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const input = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-brand";
   return (
     <div className="mx-auto max-w-sm px-4 py-12">
-      <h1 className="text-2xl font-bold text-brand">{mode === "login" ? "Sign in" : "Create account"}</h1>
+      <h1 className="text-2xl font-bold text-brand">{mode === "login" ? t("Sign in", "সাইন ইন") : t("Create account", "অ্যাকাউন্ট খুলুন")}</h1>
       <form onSubmit={submit} className="mt-6 space-y-4">
         {mode === "register" && (
-          <label className="block text-sm font-medium">Full name<input name="name" required minLength={2} className={input} autoComplete="name" /></label>
+          <label className="block text-sm font-medium">{t("Full name", "পুরো নাম")}<input name="name" required minLength={2} className={input} autoComplete="name" /></label>
         )}
-        <label className="block text-sm font-medium">Email<input name="email" type="email" required className={input} autoComplete="email" /></label>
+        <label className="block text-sm font-medium">{t("Email", "ইমেইল")}<input name="email" type="email" required className={input} autoComplete="email" /></label>
         {mode === "register" && (
-          <label className="block text-sm font-medium">Mobile (optional)<input name="phone" inputMode="tel" placeholder="01XXXXXXXXX" className={input} autoComplete="tel" /></label>
+          <label className="block text-sm font-medium">{t("Mobile (optional)", "মোবাইল (ঐচ্ছিক)")}<input name="phone" inputMode="tel" placeholder="01XXXXXXXXX" className={input} autoComplete="tel" /></label>
         )}
-        <label className="block text-sm font-medium">Password<input name="password" type="password" required minLength={mode === "register" ? 8 : 1} className={input} autoComplete={mode === "login" ? "current-password" : "new-password"} /></label>
+        <label className="block text-sm font-medium">{t("Password", "পাসওয়ার্ড")}<input name="password" type="password" required minLength={mode === "register" ? 8 : 1} className={input} autoComplete={mode === "login" ? "current-password" : "new-password"} /></label>
         {error && <p role="alert" className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-        <button disabled={busy} className="w-full rounded-full bg-brand px-6 py-3 font-semibold text-white disabled:opacity-60">{busy ? "Please wait..." : mode === "login" ? "Sign in" : "Create account"}</button>
+        <button disabled={busy} className="w-full rounded-full bg-brand px-6 py-3 font-semibold text-white disabled:opacity-60">{busy ? t("Please wait...", "অপেক্ষা করুন...") : mode === "login" ? t("Sign in", "সাইন ইন") : t("Create account", "অ্যাকাউন্ট খুলুন")}</button>
       </form>
       <p className="mt-4 text-sm text-slate-600">
-        {mode === "login" ? <>New here? <Link href={safeNext ? `/register?next=${encodeURIComponent(safeNext)}` : "/register"} className="text-accent hover:underline">Create an account</Link></> : <>Already registered? <Link href={safeNext ? `/login?next=${encodeURIComponent(safeNext)}` : "/login"} className="text-accent hover:underline">Sign in</Link></>}
+        {mode === "login" ? <>{t("New here?", "নতুন এসেছেন?")} <Link href={safeNext ? `/register?next=${encodeURIComponent(safeNext)}` : "/register"} className="text-accent hover:underline">{t("Create an account", "অ্যাকাউন্ট খুলুন")}</Link></> : <>{t("Already registered?", "আগেই অ্যাকাউন্ট আছে?")} <Link href={safeNext ? `/login?next=${encodeURIComponent(safeNext)}` : "/login"} className="text-accent hover:underline">{t("Sign in", "সাইন ইন")}</Link></>}
       </p>
     </div>
   );

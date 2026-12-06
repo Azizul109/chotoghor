@@ -1,5 +1,9 @@
+"use client";
+
 import type { OrderStatus } from "@/lib/order-status";
-import { statusLabel } from "@/lib/order-status";
+import { statusLabel, statusLabelBn } from "@/lib/order-status";
+import { usePathname } from "next/navigation";
+import { useLang } from "@/lib/i18n";
 
 const color: Record<OrderStatus, string> = {
   pending: "bg-amber-100 text-amber-800", confirmed: "bg-blue-100 text-blue-800", packed: "bg-sky-100 text-sky-800",
@@ -7,6 +11,9 @@ const color: Record<OrderStatus, string> = {
 };
 
 export function StatusBadge({ status }: { status: string }) {
+  const { lang } = useLang();
+  const admin = usePathname()?.startsWith("/admin"); // the admin panel stays English
   const s = status as OrderStatus;
-  return <span className={`inline-block rounded-full px-3 py-0.5 text-xs font-semibold ${color[s] ?? "bg-slate-100"}`}>{statusLabel[s] === "Order placed" ? "Pending" : (statusLabel[s] ?? status)}</span>;
+  const text = lang === "bn" && !admin ? (statusLabelBn[s] ?? status) : statusLabel[s] === "Order placed" ? "Pending" : (statusLabel[s] ?? status);
+  return <span className={`inline-block rounded-full px-3 py-0.5 text-xs font-semibold ${color[s] ?? "bg-slate-100"}`}>{text}</span>;
 }

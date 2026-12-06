@@ -5,7 +5,7 @@ import { ProductForm, type ProductInput } from "@/components/ProductForm";
 import { api } from "@/lib/client/api";
 
 type Row = {
-  id: string; name: string; slug: string; shortDescription: string | null; description: string | null; categoryId: string | null;
+  id: string; name: string; nameBn: string | null; shortDescriptionBn: string | null; descriptionBn: string | null; variantLabelBn: string | null; slug: string; shortDescription: string | null; description: string | null; categoryId: string | null;
   price: number; compareAtPrice: number | null; sku: string | null; stock: number; images: string[]; tags: string[];
   isActive: boolean; isFeatured: boolean; seoTitle: string | null; seoDescription: string | null; variantLabel: string | null;
 };
@@ -19,7 +19,7 @@ export default function EditProduct({ params }: { params: Promise<{ id: string }
   useEffect(() => {
     api<{ product: Row; variants: V[] }>(`/api/v1/admin/products/${id}`).then(({ product: p, variants }) =>
       setInit({
-        id: p.id, name: p.name, slug: p.slug, shortDescription: p.shortDescription ?? "", description: p.description ?? "",
+        id: p.id, name: p.name, nameBn: p.nameBn ?? "", shortDescriptionBn: p.shortDescriptionBn ?? "", descriptionBn: p.descriptionBn ?? "", variantLabelBn: p.variantLabelBn ?? "", slug: p.slug, shortDescription: p.shortDescription ?? "", description: p.description ?? "",
         categoryId: p.categoryId ?? "", price: String(p.price), compareAtPrice: p.compareAtPrice ? String(p.compareAtPrice) : "",
         sku: p.sku ?? "", stock: String(p.stock), images: p.images, tags: p.tags.join(", "), isActive: p.isActive,
         isFeatured: p.isFeatured, seoTitle: p.seoTitle ?? "", seoDescription: p.seoDescription ?? "", variantLabel: p.variantLabel ?? "",

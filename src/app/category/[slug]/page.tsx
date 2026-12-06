@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ProductBrowser } from "@/components/ProductBrowser";
 import { buildSnapshot, getCategories } from "@/lib/catalog";
+import { Pick } from "@/lib/i18n";
 
 export const dynamicParams = false;
 
@@ -24,7 +25,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   if (!cat) notFound();
   return (
     <Suspense>
-      <ProductBrowser initial={snap} fixedCategory={slug} title={cat.name} intro={cat.description} />
+      <ProductBrowser initial={snap} fixedCategory={slug} title={<Pick en={cat.name} bn={cat.nameBn} />} intro={cat.description ? <Pick en={cat.description} bn={cat.descriptionBn} /> : null} />
     </Suspense>
   );
 }

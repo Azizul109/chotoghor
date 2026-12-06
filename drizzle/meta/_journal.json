@@ -43,6 +43,13 @@
       "when": 1796577639402,
       "tag": "0005_lowly_avengers",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796579349486,
+      "tag": "0006_clever_silverclaw",
+      "breakpoints": true
     }
   ]
 }

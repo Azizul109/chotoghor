@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { signOut, useUser } from "@/lib/client/user";
+import { useLang } from "@/lib/i18n";
 import { Avatar } from "./Avatar";
 import { ChevronIcon, UserIcon } from "./Icons";
 
 export function AccountMenu() {
+  const { t } = useLang();
   const user = useUser();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -27,7 +29,7 @@ export function AccountMenu() {
   if (!user) {
     return (
       <Link href="/login" className="flex items-center gap-2 rounded-full border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:border-brand hover:text-brand">
-        <UserIcon /> Sign in
+        <UserIcon /> {t("Sign in", "সাইন ইন")}
       </Link>
     );
   }
@@ -39,7 +41,7 @@ export function AccountMenu() {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Account menu"
+        aria-label={t("Account menu", "অ্যাকাউন্ট মেনু")}
         className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 hover:bg-soft"
       >
         <Avatar name={user.name} email={user.email} />
@@ -59,16 +61,16 @@ export function AccountMenu() {
           <nav className="mt-2" onClick={() => setOpen(false)}>
             {user.role === "admin" ? (
               <>
-                <Link role="menuitem" href="/admin" className={`${item} font-medium text-accent`}>Admin panel</Link>
-                <Link role="menuitem" href="/admin/orders" className={item}>Manage orders</Link>
-                <Link role="menuitem" href="/account" className={item}>Profile &amp; password</Link>
+                <Link role="menuitem" href="/admin" className={`${item} font-medium text-accent`}>{t("Admin panel", "অ্যাডমিন প্যানেল")}</Link>
+                <Link role="menuitem" href="/admin/orders" className={item}>{t("Manage orders", "অর্ডার ম্যানেজ করুন")}</Link>
+                <Link role="menuitem" href="/account" className={item}>{t("Profile & password", "প্রোফাইল ও পাসওয়ার্ড")}</Link>
               </>
             ) : (
               <>
-                <Link role="menuitem" href="/account" className={item}>My account</Link>
-                <Link role="menuitem" href="/account/orders" className={item}>My orders</Link>
-                <Link role="menuitem" href="/account/wishlist" className={item}>Wishlist</Link>
-                <Link role="menuitem" href="/order" className={item}>Track an order</Link>
+                <Link role="menuitem" href="/account" className={item}>{t("My account", "আমার অ্যাকাউন্ট")}</Link>
+                <Link role="menuitem" href="/account/orders" className={item}>{t("My orders", "আমার অর্ডার")}</Link>
+                <Link role="menuitem" href="/account/wishlist" className={item}>{t("Wishlist", "উইশলিস্ট")}</Link>
+                <Link role="menuitem" href="/order" className={item}>{t("Track an order", "অর্ডার ট্র্যাক করুন")}</Link>
               </>
             )}
           </nav>
@@ -77,7 +79,7 @@ export function AccountMenu() {
             onClick={async () => { setOpen(false); await signOut(); router.push("/"); }}
             className="mt-1 w-full rounded-lg border-t border-slate-100 px-3 py-2 pt-3 text-left text-sm text-red-600 hover:bg-red-50"
           >
-            Sign out
+            {t("Sign out", "সাইন আউট")}
           </button>
         </div>
       )}
