@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { site } from "@/config/site";
 import { ContactLines } from "./ContactLines";
+import { Logo } from "./Logo";
 
 const col = "mt-2 space-y-1";
 
@@ -9,7 +10,7 @@ export function Footer() {
     <footer className="mt-16 border-t border-slate-200 bg-soft print:hidden">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm text-slate-600 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <p className="text-lg font-bold text-brand">{site.name}</p>
+          <Logo size={40} />
           <p className="mt-2 max-w-xs">{site.tagline}.</p>
           <div className="mt-4 text-slate-700 [&_a]:font-medium [&_a]:text-accent [&_a:hover]:underline"><ContactLines /></div>
         </div>

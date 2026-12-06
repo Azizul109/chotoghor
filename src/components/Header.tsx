@@ -2,6 +2,7 @@ import Link from "next/link";
 import { site } from "@/config/site";
 import { getCategories } from "@/lib/catalog";
 import { AccountMenu } from "./AccountMenu";
+import { Logo } from "./Logo";
 import { CartButton } from "./CartButton";
 import { CategoryNav } from "./CategoryNav";
 import { TruckIcon } from "./Icons";
@@ -30,7 +31,7 @@ export async function Header() {
       <div className="relative border-b border-slate-200">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <MobileMenu categories={cats} />
-          <Link href="/" className="text-xl font-bold tracking-tight text-brand">{site.name}</Link>
+          <Link href="/" aria-label={`${site.name} home`} className="shrink-0"><Logo size={38} /></Link>
           <SearchBox className="mx-4 hidden flex-1 md:block" />
           <div className="ml-auto flex items-center gap-1 md:ml-0">
             <Link href="/order" className="hidden rounded-full px-3 py-2 text-sm font-medium text-slate-700 hover:bg-soft hover:text-brand sm:block">Track order</Link>
