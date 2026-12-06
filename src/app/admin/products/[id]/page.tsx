@@ -1,0 +1,32 @@
+"use client";
+
+import { use, useEffect, useState } from "react";
+import { ProductForm, type ProductInput } from "@/components/ProductForm";
+import { api } from "@/lib/client/api";
+
+type Row = {
+  id: string; name: string; slug: string; shortDescription: string | null; description: string | null; categoryId: string | null;
+  price: number; compareAtPrice: number | null; sku: string | null; stock: number; images: string[]; tags: string[];
+  isActive: boolean; isFeatured: boolean; seoTitle: string | null; seoDescription: string | null;
+};
+
+export default function EditProduct({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const [init, setInit] = useState<ProductInput | null>(null);
+  const [err, setErr] = useState("");
+
+  useEffect(() => {
+    api<{ product: Row }>(`/api/v1/admin/products/${id}`).then(({ product: p }) =>
+      setInit({
+        id: p.id, name: p.name, slug: p.slug, shortDescription: p.shortDescription ?? "", description: p.description ?? "",
+        categoryId: p.categoryId ?? "", price: String(p.price), compareAtPrice: p.compareAtPrice ? String(p.compareAtPrice) : "",
+        sku: p.sku ?? "", stock: String(p.stock), images: p.images, tags: p.tags.join(", "), isActive: p.isActive,
+        isFeatured: p.isFeatured, seoTitle: p.seoTitle ?? "", seoDescription: p.seoDescription ?? "",
+      }),
+    ).catch((e) => setErr(e.message));
+  }, [id]);
+
+  if (err) return <p className="text-red-600">{err}</p>;
+  if (!init) return <p className="text-slate-500">Loading...</p>;
+  return <ProductForm initial={init} />;
+}

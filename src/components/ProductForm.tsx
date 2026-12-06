@@ -1,0 +1,119 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { api, uploadImage } from "@/lib/client/api";
+
+type Cat = { id: string; name: string };
+export type ProductInput = {
+  id?: string; name: string; slug: string; shortDescription: string; description: string; categoryId: string;
+  price: string; compareAtPrice: string; sku: string; stock: string; images: string[]; tags: string; isActive: boolean; isFeatured: boolean;
+  seoTitle: string; seoDescription: string;
+};
+
+export const emptyProduct: ProductInput = {
+  name: "", slug: "", shortDescription: "", description: "", categoryId: "", price: "", compareAtPrice: "", sku: "", stock: "0",
+  images: [], tags: "", isActive: true, isFeatured: false, seoTitle: "", seoDescription: "",
+};
+
+export function ProductForm({ initial }: { initial: ProductInput }) {
+  const router = useRouter();
+  const [f, setF] = useState(initial);
+  const [cats, setCats] = useState<Cat[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
+  const [note, setNote] = useState("");
+
+  useEffect(() => { api<{ categories: Cat[] }>("/api/v1/admin/categories").then((d) => setCats(d.categories)).catch(() => {}); }, []);
+  const set = <K extends keyof ProductInput>(k: K, v: ProductInput[K]) => setF((p) => ({ ...p, [k]: v }));
+
+  async function onFiles(files: FileList | null) {
+    if (!files?.length) return;
+    setUploading(true); setError("");
+    try {
+      const urls: string[] = [];
+      for (const file of Array.from(files).slice(0, 8 - f.images.length)) urls.push(await uploadImage(file));
+      set("images", [...f.images, ...urls]);
+    } catch (e) { setError(e instanceof Error ? e.message : "Upload failed"); }
+    setUploading(false);
+  }
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true); setError(""); setNote("");
+    const body = {
+      name: f.name, slug: f.slug, shortDescription: f.shortDescription, description: f.description,
+      categoryId: f.categoryId || null, price: Number(f.price), compareAtPrice: f.compareAtPrice ? Number(f.compareAtPrice) : null,
+      sku: f.sku, stock: Number(f.stock), images: f.images,
+      tags: f.tags.split(",").map((t) => t.trim()).filter(Boolean), isActive: f.isActive, isFeatured: f.isFeatured,
+      seoTitle: f.seoTitle, seoDescription: f.seoDescription,
+    };
+    try {
+      const res = await api<{ product: { id: string }; needsPublish: boolean }>(f.id ? `/api/v1/admin/products/${f.id}` : "/api/v1/admin/products", { method: f.id ? "PUT" : "POST", json: body });
+      if (!f.id) router.replace(`/admin/products/${res.product.id}`);
+      setNote(res.needsPublish ? "Saved. Use \"Publish site\" on the dashboard so the change appears on the storefront pages." : "Saved. Price and stock are live now.");
+    } catch (err) { setError(err instanceof Error ? err.message : "Save failed"); }
+    setBusy(false);
+  }
+
+  const input = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand";
+  const label = "block text-sm font-medium";
+  return (
+    <form onSubmit={save} className="space-y-5">
+      <h1 className="text-2xl font-bold text-brand">{f.id ? "Edit product" : "New product"}</h1>
+      <label className={label}>Name<input required className={input} value={f.name} onChange={(e) => set("name", e.target.value)} /></label>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className={label}>Category
+          <select className={input} value={f.categoryId} onChange={(e) => set("categoryId", e.target.value)}>
+            <option value="">No category</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </label>
+        <label className={label}>URL slug (optional)<input className={input} value={f.slug} onChange={(e) => set("slug", e.target.value)} placeholder="auto from name" /></label>
+        <label className={label}>Price (৳)<input required type="number" min={0} className={input} value={f.price} onChange={(e) => set("price", e.target.value)} /></label>
+        <label className={label}>Old price (৳, optional)<input type="number" min={0} className={input} value={f.compareAtPrice} onChange={(e) => set("compareAtPrice", e.target.value)} /></label>
+        <label className={label}>Stock<input required type="number" min={0} className={input} value={f.stock} onChange={(e) => set("stock", e.target.value)} /></label>
+        <label className={label}>SKU (optional)<input className={input} value={f.sku} onChange={(e) => set("sku", e.target.value)} /></label>
+      </div>
+      <label className={label}>Short description<input className={input} value={f.shortDescription} onChange={(e) => set("shortDescription", e.target.value)} /></label>
+      <label className={label}>Description<textarea rows={6} className={input} value={f.description} onChange={(e) => set("description", e.target.value)} /></label>
+      <label className={label}>Tags (comma separated)<input className={input} value={f.tags} onChange={(e) => set("tags", e.target.value)} /></label>
+
+      <div>
+        <p className={label}>Images (up to 8, first is the main image)</p>
+        <div className="mt-2 flex flex-wrap gap-3">
+          {f.images.map((u, i) => (
+            <div key={u} className="relative h-24 w-24 overflow-hidden rounded-lg border border-slate-200">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={u} alt="" className="h-full w-full object-cover" />
+              <button type="button" onClick={() => set("images", f.images.filter((x) => x !== u))} className="absolute right-1 top-1 rounded bg-black/60 px-1.5 text-xs text-white" aria-label="Remove image">x</button>
+              {i === 0 && <span className="absolute bottom-0 left-0 bg-brand px-1.5 text-[10px] text-white">Main</span>}
+            </div>
+          ))}
+          {f.images.length < 8 && (
+            <label className="flex h-24 w-24 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-slate-300 text-center text-xs text-slate-500 hover:border-brand">
+              {uploading ? "Uploading..." : "+ Add"}
+              <input type="file" accept="image/*" multiple hidden onChange={(e) => { onFiles(e.target.files); e.target.value = ""; }} />
+            </label>
+          )}
+        </div>
+        <p className="mt-1 text-xs text-slate-500">Images are resized and converted to WebP in your browser before upload.</p>
+      </div>
+
+      <div className="flex gap-6 text-sm">
+        <label className="flex items-center gap-2"><input type="checkbox" checked={f.isActive} onChange={(e) => set("isActive", e.target.checked)} /> Visible in shop</label>
+        <label className="flex items-center gap-2"><input type="checkbox" checked={f.isFeatured} onChange={(e) => set("isFeatured", e.target.checked)} /> Featured on home page</label>
+      </div>
+
+      <details className="rounded-lg border border-slate-200 p-3">
+        <summary className="cursor-pointer text-sm font-medium">SEO (optional)</summary>
+        <label className={`${label} mt-3`}>SEO title<input className={input} value={f.seoTitle} onChange={(e) => set("seoTitle", e.target.value)} /></label>
+        <label className={`${label} mt-3`}>SEO description<textarea rows={2} className={input} value={f.seoDescription} onChange={(e) => set("seoDescription", e.target.value)} /></label>
+      </details>
+
+      {error && <p role="alert" className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {note && <p className="rounded bg-green-50 px-3 py-2 text-sm text-green-800">{note}</p>}
+      <button disabled={busy || uploading} className="rounded-full bg-brand px-6 py-3 font-semibold text-white disabled:opacity-60">{busy ? "Saving..." : "Save product"}</button>
+    </form>
+  );
+}

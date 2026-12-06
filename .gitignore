@@ -1,0 +1,21 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# dependencies and builds
+node_modules/
+.next/
+out/
+.netlify/
+dist/
+
+# misc
+.DS_Store
+*.log
+.vercel/
+coverage/
+.neon
+next-env.d.ts
+*.tsbuildinfo
+public/catalog.json

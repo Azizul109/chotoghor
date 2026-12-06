@@ -1,0 +1,84 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { LiveOffer } from "@/components/LiveOffer";
+import { ProductCard } from "@/components/ProductCard";
+import { ProductImage } from "@/components/ProductImage";
+import { site } from "@/config/site";
+import { getProductBySlug, getProducts } from "@/lib/catalog";
+
+export const dynamicParams = false;
+
+export async function generateStaticParams() {
+  return (await getProducts()).map((p) => ({ slug: p.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const p = await getProductBySlug(slug);
+  if (!p) return {};
+  const description = p.seoDescription ?? p.shortDescription ?? undefined;
+  return {
+    title: p.seoTitle ?? p.name,
+    description,
+    alternates: { canonical: `/product/${p.slug}` },
+    openGraph: { title: p.name, description, images: p.image ? [p.image] : undefined, type: "website" },
+  };
+}
+
+export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const p = await getProductBySlug(slug);
+  if (!p) notFound();
+  const related = (await getProducts()).filter((x) => x.categorySlug === p.categorySlug && x.id !== p.id).slice(0, 4);
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: p.name,
+    description: p.shortDescription ?? p.description ?? undefined,
+    sku: p.sku ?? undefined,
+    image: p.images.length ? p.images : undefined,
+    offers: {
+      "@type": "Offer",
+      url: `${site.url}/product/${p.slug}`,
+      priceCurrency: site.currency,
+      price: p.price,
+      availability: p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    },
+  };
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <nav className="text-sm text-slate-500">
+        <Link href="/" className="hover:text-brand">Home</Link>
+        {p.categorySlug && <> / <Link href={`/category/${p.categorySlug}`} className="hover:text-brand">{p.categoryName}</Link></>} / {p.name}
+      </nav>
+      <div className="mt-4 grid gap-8 md:grid-cols-2">
+        <div>
+          <div className="relative aspect-square overflow-hidden rounded-xl border border-slate-200 bg-soft">
+            <ProductImage src={p.image} name={p.name} priority sizes="(min-width:768px) 50vw, 100vw" />
+          </div>
+        </div>
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">{p.name}</h1>
+          {p.shortDescription && <p className="mt-2 text-slate-600">{p.shortDescription}</p>}
+          <div className="mt-5"><LiveOffer initial={{ id: p.id, slug: p.slug, name: p.name, image: p.image, price: p.price, compareAtPrice: p.compareAtPrice, stock: p.stock }} /></div>
+          {p.description && (
+            <div className="mt-8">
+              <h2 className="font-semibold text-brand">Description</h2>
+              <p className="mt-2 whitespace-pre-line text-slate-700">{p.description}</p>
+            </div>
+          )}
+        </div>
+      </div>
+      {related.length > 0 && (
+        <section className="mt-14">
+          <h2 className="mb-4 text-xl font-bold text-brand">You may also like</h2>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{related.map((r) => <ProductCard key={r.id} product={r} />)}</div>
+        </section>
+      )}
+    </div>
+  );
+}
