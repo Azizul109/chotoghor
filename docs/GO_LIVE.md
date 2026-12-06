@@ -12,12 +12,17 @@ Set these in Netlify (Site settings > Environment variables). Never commit them.
 | `NEXT_PUBLIC_CATALOG_URL` | public URL of `catalog/catalog.json` in Supabase |
 | `NEXT_PUBLIC_SITE_URL` | your real https domain (used in SEO and JSON-LD) |
 | `NETLIFY_BUILD_HOOK_URL` | optional, powers the admin "Publish site" button |
+| `NEXT_PUBLIC_SHOP_PHONE`, `NEXT_PUBLIC_SHOP_WHATSAPP`, `NEXT_PUBLIC_SHOP_EMAIL`, `NEXT_PUBLIC_SHOP_ADDRESS`, `NEXT_PUBLIC_SHOP_HOURS` | your real contact details: shown in the header, footer, contact page and the floating WhatsApp button (anything left empty is hidden). WhatsApp number in international form, e.g. `8801XXXXXXXXX` |
 
 ## 2. First deploy
 1. `npm run db:migrate` against the production database (`.env.neon-production.backup` holds the strings; load them into the shell, do not rename it to `.env.production.local`).
 2. `npm run admin:create -- you@example.com "Your Name"` for the first admin.
 3. Add products and images in the admin, then press **Publish site** so product pages are rebuilt.
 4. Place one test COD order, move it through confirm > pack > ship > deliver, then cancel a second one.
+
+## 2b. Review before launch
+- **Policy pages** (`/shipping`, `/returns`, `/terms`, `/privacy`, `/payment-methods`, `/about`) contain sensible default wording, including a 7-day return window (`returnDays` in `src/config/site.ts`) and delivery times. Edit them to match what you will really do, and have a professional check the legal pages.
+- **Photos:** sample products use Wikimedia Commons photos (credits in `docs/IMAGE_CREDITS.md`). They show generic items, not your stock. Replace them with your own photos and delete the sample products before launch.
 
 ## 3. Nightly backup and keep-alive
 `.github/workflows/nightly.yml` runs every night. Add repository secrets `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SITE_URL`.

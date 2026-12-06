@@ -6,6 +6,12 @@ export const site = {
   currency: "BDT",
   currencySymbol: "৳",
   locale: "en-BD",
-  whatsapp: "", // e.g. "8801XXXXXXXXX"
+  // Contact details are optional: anything left empty is simply not shown on the site.
+  phone: process.env.NEXT_PUBLIC_SHOP_PHONE ?? "", // e.g. "01XXXXXXXXX"
+  whatsapp: process.env.NEXT_PUBLIC_SHOP_WHATSAPP ?? "", // international format, e.g. "8801XXXXXXXXX"
+  email: process.env.NEXT_PUBLIC_SHOP_EMAIL ?? "",
+  address: process.env.NEXT_PUBLIC_SHOP_ADDRESS ?? "",
+  hours: process.env.NEXT_PUBLIC_SHOP_HOURS ?? "10am - 9pm, every day",
+  returnDays: 7,
   catalogUrl: process.env.NEXT_PUBLIC_CATALOG_URL ?? "/catalog.json",
 };

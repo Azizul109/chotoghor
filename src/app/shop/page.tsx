@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ShopClient } from "@/components/ShopClient";
+import { ProductBrowser } from "@/components/ProductBrowser";
 import { buildSnapshot } from "@/lib/catalog";
 
 export const metadata: Metadata = {
@@ -13,7 +13,7 @@ export default async function ShopPage() {
   const initial = await buildSnapshot();
   return (
     <Suspense>
-      <ShopClient initial={initial} />
+      <ProductBrowser initial={initial} title="All products" />
     </Suspense>
   );
 }

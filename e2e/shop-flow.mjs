@@ -15,13 +15,13 @@ page.on("pageerror", (e) => errors.push(e.message));
 page.on("console", (m) => m.type() === "error" && !/favicon|Failed to load resource/.test(m.text()) && errors.push(m.text()));
 
 await page.goto(`${base}/product/led-fairy-string-lights-10m`);
-await page.getByRole("button", { name: "Add to cart" }).click();
+await page.getByRole("button", { name: "Add to cart" }).first().click();
 await page.getByText("Added to cart").waitFor();
 ck("add to cart shows confirmation", true);
 ck("header cart badge = 1", (await page.getByRole("link", { name: /Cart, 1 items/ }).count()) === 1);
 
 await page.getByRole("button", { name: "Increase" }).click();
-await page.getByRole("button", { name: "Add to cart" }).click();
+await page.getByRole("button", { name: "Add to cart" }).first().click();
 await page.goto(`${base}/cart`);
 await page.getByText("LED Fairy String Lights (10m)").first().waitFor();
 ck("cart persists after navigation (qty 3)", (await page.getByRole("link", { name: /Cart, 3 items/ }).count()) === 1);

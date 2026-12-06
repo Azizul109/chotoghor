@@ -8,12 +8,13 @@ type Cat = { id: string; name: string };
 export type ProductInput = {
   id?: string; name: string; slug: string; shortDescription: string; description: string; categoryId: string;
   price: string; compareAtPrice: string; sku: string; stock: string; images: string[]; tags: string; isActive: boolean; isFeatured: boolean;
-  seoTitle: string; seoDescription: string;
+  seoTitle: string; seoDescription: string; variantLabel: string;
+  variants: { id?: string; label: string; sku: string; price: string; stock: string; isActive: boolean }[];
 };
 
 export const emptyProduct: ProductInput = {
   name: "", slug: "", shortDescription: "", description: "", categoryId: "", price: "", compareAtPrice: "", sku: "", stock: "0",
-  images: [], tags: "", isActive: true, isFeatured: false, seoTitle: "", seoDescription: "",
+  images: [], tags: "", isActive: true, isFeatured: false, seoTitle: "", seoDescription: "", variantLabel: "", variants: [],
 };
 
 export function ProductForm({ initial }: { initial: ProductInput }) {
@@ -26,6 +27,8 @@ export function ProductForm({ initial }: { initial: ProductInput }) {
   const [note, setNote] = useState("");
 
   useEffect(() => { api<{ categories: Cat[] }>("/api/v1/admin/categories").then((d) => setCats(d.categories)).catch(() => {}); }, []);
+  const hasVariants = f.variants.length > 0;
+  const setVariant = (i: number, patch: Partial<ProductInput["variants"][number]>) => setF((p) => ({ ...p, variants: p.variants.map((v, j) => (j === i ? { ...v, ...patch } : v)) }));
   const set = <K extends keyof ProductInput>(k: K, v: ProductInput[K]) => setF((p) => ({ ...p, [k]: v }));
 
   async function onFiles(files: FileList | null) {
@@ -55,7 +58,8 @@ export function ProductForm({ initial }: { initial: ProductInput }) {
       categoryId: f.categoryId || null, price: Number(f.price), compareAtPrice: f.compareAtPrice ? Number(f.compareAtPrice) : null,
       sku: f.sku, stock: Number(f.stock), images: f.images,
       tags: f.tags.split(",").map((t) => t.trim()).filter(Boolean), isActive: f.isActive, isFeatured: f.isFeatured,
-      seoTitle: f.seoTitle, seoDescription: f.seoDescription,
+      seoTitle: f.seoTitle, seoDescription: f.seoDescription, variantLabel: f.variantLabel,
+      variants: f.variants.map((v) => ({ id: v.id, label: v.label, sku: v.sku, price: v.price === "" ? null : Number(v.price), stock: Number(v.stock || 0), isActive: v.isActive })),
     };
     try {
       const res = await api<{ product: { id: string }; needsPublish: boolean }>(f.id ? `/api/v1/admin/products/${f.id}` : "/api/v1/admin/products", { method: f.id ? "PUT" : "POST", json: body });
@@ -80,11 +84,37 @@ export function ProductForm({ initial }: { initial: ProductInput }) {
         <label className={label}>URL slug (optional)<input className={input} value={f.slug} onChange={(e) => set("slug", e.target.value)} placeholder="auto from name" /></label>
         <label className={label}>Price (৳)<input required type="number" min={0} className={input} value={f.price} onChange={(e) => set("price", e.target.value)} /></label>
         <label className={label}>Old price (৳, optional)<input type="number" min={0} className={input} value={f.compareAtPrice} onChange={(e) => set("compareAtPrice", e.target.value)} /></label>
-        <label className={label}>Stock<input required type="number" min={0} className={input} value={f.stock} onChange={(e) => set("stock", e.target.value)} /></label>
+        <label className={label}>Stock{hasVariants && <span className="font-normal text-slate-500"> (total of the options below)</span>}<input required={!hasVariants} disabled={hasVariants} type="number" min={0} className={`${input} disabled:bg-soft`} value={hasVariants ? f.variants.filter((v) => v.isActive).reduce((n, v) => n + Number(v.stock || 0), 0) : f.stock} onChange={(e) => set("stock", e.target.value)} /></label>
         <label className={label}>SKU (optional)<input className={input} value={f.sku} onChange={(e) => set("sku", e.target.value)} /></label>
       </div>
       <label className={label}>Short description<input className={input} value={f.shortDescription} onChange={(e) => set("shortDescription", e.target.value)} /></label>
       <label className={label}>Description<textarea rows={6} className={input} value={f.description} onChange={(e) => set("description", e.target.value)} /></label>
+      <div className="rounded-lg border border-slate-200 p-3">
+        <div className="flex items-center justify-between gap-3">
+          <p className={label}>Sizes / colours (optional)</p>
+          <button type="button" onClick={() => set("variants", [...f.variants, { label: "", sku: "", price: "", stock: "0", isActive: true }])} className="rounded-full border border-slate-300 px-3 py-1 text-sm hover:bg-soft">+ Add option</button>
+        </div>
+        {hasVariants ? (
+          <>
+            <label className={`${label} mt-3 max-w-xs`}>Heading shown to customers<input className={input} value={f.variantLabel} onChange={(e) => set("variantLabel", e.target.value)} placeholder="Size, Colour, Age..." /></label>
+            <div className="mt-3 space-y-2">
+              {f.variants.map((v, i) => (
+                <div key={v.id ?? i} className="grid grid-cols-12 items-end gap-2 text-sm">
+                  <label className="col-span-12 sm:col-span-4">Name<input required className={input} value={v.label} onChange={(e) => setVariant(i, { label: e.target.value })} placeholder="e.g. 0-6M or Red" /></label>
+                  <label className="col-span-4 sm:col-span-2">Price (৳)<input type="number" min={0} className={input} value={v.price} onChange={(e) => setVariant(i, { price: e.target.value })} placeholder="same" /></label>
+                  <label className="col-span-4 sm:col-span-2">Stock<input required type="number" min={0} className={input} value={v.stock} onChange={(e) => setVariant(i, { stock: e.target.value })} /></label>
+                  <label className="col-span-4 sm:col-span-2">SKU<input className={input} value={v.sku} onChange={(e) => setVariant(i, { sku: e.target.value })} /></label>
+                  <div className="col-span-12 flex items-center gap-3 pb-2 sm:col-span-2">
+                    <label className="flex items-center gap-1"><input type="checkbox" checked={v.isActive} onChange={(e) => setVariant(i, { isActive: e.target.checked })} /> On sale</label>
+                    <button type="button" onClick={() => set("variants", f.variants.filter((_, j) => j !== i))} className="text-red-600 hover:underline">Remove</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-slate-500">Leave an option&apos;s price empty to use the product price above. Customers must choose an option before adding to cart.</p>
+          </>
+        ) : <p className="mt-1 text-xs text-slate-500">Add options if this product comes in sizes, colours or ages. Each option has its own stock.</p>}
+      </div>
       <label className={label}>Tags (comma separated)<input className={input} value={f.tags} onChange={(e) => set("tags", e.target.value)} /></label>
 
       <div>

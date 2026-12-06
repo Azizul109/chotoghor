@@ -5,6 +5,7 @@ import { refreshCatalog } from "@/lib/server/publish";
 import { deleteImages } from "@/lib/server/storage";
 import { slugify } from "@/lib/format";
 import { firstIssue, productSchema } from "@/lib/server/validation";
+import { saveVariants, variantsOf } from "@/lib/server/variants";
 
 const { products } = schema;
 type Ctx = { params: Promise<{ id: string }> };
@@ -14,7 +15,7 @@ export async function GET(req: Request, { params }: Ctx) {
   if (a instanceof Response) return a;
   const { id } = await params;
   const [row] = await getDb().select().from(products).where(eq(products.id, id)).limit(1);
-  return row ? json({ product: row }) : json({ error: "Not found" }, 404);
+  return row ? json({ product: row, variants: await variantsOf(id) }) : json({ error: "Not found" }, 404);
 }
 
 export async function PUT(req: Request, { params }: Ctx) {
@@ -34,7 +35,10 @@ export async function PUT(req: Request, { params }: Ctx) {
     const [dupe] = await db.select({ id: products.id }).from(products).where(eq(products.slug, slug)).limit(1);
     if (dupe) return json({ error: "Another product already uses this URL slug" }, 409);
   }
-  const [row] = await db.update(products).set({ ...d, slug, compareAtPrice: d.compareAtPrice ?? null, updatedAt: new Date() }).where(eq(products.id, id)).returning();
+  const { variants, ...fields } = d;
+  await db.update(products).set({ ...fields, slug, compareAtPrice: d.compareAtPrice ?? null, updatedAt: new Date() }).where(eq(products.id, id));
+  await saveVariants(id, variants); // also re-syncs products.stock when there are options
+  const [row] = await db.select().from(products).where(eq(products.id, id)).limit(1);
 
   const removed = existing.images.filter((u) => !d.images.includes(u));
   if (removed.length) await deleteImages(removed).catch(() => {});

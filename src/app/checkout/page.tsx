@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/client/api";
 import { useUser } from "@/lib/client/user";
-import { cart, useCart } from "@/lib/client/cart";
+import { cart, itemKey, useCart } from "@/lib/client/cart";
 import { saveRecentOrder } from "@/lib/client/recentOrders";
 import { useCatalog } from "@/lib/client/useCatalog";
 import { defaultDelivery, deliveryFee, districts } from "@/lib/delivery";
@@ -54,7 +54,7 @@ export default function CheckoutPage() {
       const res = await api<{ order: { number: string; total: number } }>("/api/v1/orders", {
         method: "POST",
         json: {
-          items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+          items: items.map((i) => ({ productId: i.productId, variantId: i.variantId ?? null, quantity: i.quantity })),
           customerName: f.get("name"), phone, email: f.get("email") || "", address: f.get("address"),
           district, note: f.get("note") || "", paymentMethod: "cod", couponCode: coupon?.code ?? "",
         },
@@ -107,7 +107,7 @@ export default function CheckoutPage() {
         <div className="rounded-xl border border-slate-200 p-4 text-sm">
           <h2 className="font-semibold text-brand">Order summary</h2>
           <ul className="mt-3 space-y-2">
-            {items.map((i) => <li key={i.productId} className="flex justify-between gap-3"><span className="min-w-0 truncate">{i.name} x {i.quantity}</span><span>{formatPrice(i.price * i.quantity)}</span></li>)}
+            {items.map((i) => <li key={itemKey(i)} className="flex justify-between gap-3"><span className="min-w-0 truncate">{i.name}{i.variantLabel ? ` (${i.variantLabel})` : ""} x {i.quantity}</span><span>{formatPrice(i.price * i.quantity)}</span></li>)}
           </ul>
           <div className="mt-4 border-t border-slate-200 pt-3">
             <label htmlFor="coupon" className="text-xs font-medium text-slate-600">Coupon code</label>

@@ -16,7 +16,7 @@ await page.goto(`${base}/`);
 await page.getByRole("link", { name: "Sign in" }).first().waitFor();
 ck("signed-out header: Sign in button + Track order link", (await page.getByRole("link", { name: "Track order" }).count()) >= 1);
 const cats = page.getByRole("navigation", { name: "Product categories" });
-ck("separate category row with All products + 4 categories", (await cats.getByRole("link").count()) === 5, (await cats.innerText()).replace(/\n/g, " | "));
+ck("separate category row with All products + every category", (await cats.getByRole("link").count()) === 9 && (await cats.innerText()).startsWith("All products"), (await cats.innerText()).replace(/\n/g, " | "));
 await page.goto(`${base}/category/baby-kids`);
 ck("current category is highlighted", (await cats.locator('a[aria-current="page"]').innerText()) === "Baby & Kids");
 await shot("1-signed-out");
@@ -69,7 +69,7 @@ ck("account sidebar tabs", (await page.getByRole("navigation", { name: "Account"
 
 // checkout prefill
 await page.goto(`${base}/product/soft-plush-teddy-bear`);
-await page.getByRole("button", { name: "Add to cart" }).click();
+await page.getByRole("button", { name: "Add to cart" }).first().click();
 await page.goto(`${base}/checkout`);
 await page.waitForFunction(() => document.querySelector('input[name=phone]')?.value === "01755123456", null, { timeout: 15000 });
 ck("checkout pre-fills name, email and saved mobile", (await page.getByLabel("Full name").inputValue()) === "Rahim Uddin" && (await page.getByLabel("Email (optional)").inputValue()).includes("@test.local"));

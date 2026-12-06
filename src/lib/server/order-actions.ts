@@ -3,7 +3,7 @@ import { getTxDb, schema } from "@/db";
 import { canTransition, statusLabel, type OrderStatus } from "@/lib/order-status";
 import { OrderError } from "./orders";
 
-const { orders, orderItems, orderEvents, products, coupons } = schema;
+const { orders, orderItems, orderEvents, products, productVariants, coupons } = schema;
 
 export type StatusChange = {
   orderId: string;
@@ -35,6 +35,7 @@ export async function changeOrderStatus(c: StatusChange) {
         for (const it of items) {
           if (!it.productId) continue; // product was deleted
           await tx.update(products).set({ stock: sql`${products.stock} + ${it.quantity}`, updatedAt: new Date() }).where(eq(products.id, it.productId));
+          if (it.variantId) await tx.update(productVariants).set({ stock: sql`${productVariants.stock} + ${it.quantity}` }).where(eq(productVariants.id, it.variantId));
         }
       }
 

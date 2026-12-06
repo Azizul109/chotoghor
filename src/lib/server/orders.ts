@@ -4,7 +4,7 @@ import { getDeliverySettings } from "@/lib/catalog";
 import { deliveryFee, zoneFor } from "@/lib/delivery";
 import { couponDiscount, couponProblem } from "@/lib/coupon";
 
-const { products, orders, orderItems, orderEvents, coupons } = schema;
+const { products, productVariants, orders, orderItems, orderEvents, coupons } = schema;
 
 export class OrderError extends Error {
   constructor(message: string, public status = 400) {
@@ -14,7 +14,7 @@ export class OrderError extends Error {
 
 export type NewOrder = {
   userId: string | null;
-  items: { productId: string; quantity: number }[];
+  items: { productId: string; variantId?: string | null; quantity: number }[];
   customerName: string;
   phone: string;
   email: string | null;
@@ -46,19 +46,37 @@ export async function createOrder(input: NewOrder) {
     for (let attempt = 0; ; attempt++) {
       try {
         return await db.transaction(async (tx) => {
-          const lines: { productId: string; name: string; price: number; quantity: number; image: string | null }[] = [];
+          const lines: { productId: string; variantId: string | null; variantLabel: string | null; name: string; price: number; quantity: number; image: string | null }[] = [];
           for (const it of input.items) {
+            const [prod] = await tx.select({ id: products.id, name: products.name, price: products.price, images: products.images, isActive: products.isActive, stock: products.stock }).from(products).where(eq(products.id, it.productId)).limit(1);
+            if (!prod || !prod.isActive) throw new OrderError("An item in your cart is no longer available", 409);
+            const [anyVariant] = await tx.select({ id: productVariants.id }).from(productVariants).where(and(eq(productVariants.productId, prod.id), eq(productVariants.isActive, true))).limit(1);
+
+            if (anyVariant || it.variantId) {
+              if (!it.variantId) throw new OrderError(`Please choose an option for "${prod.name}"`, 409);
+              // Atomic: only decrements when enough stock is left for THIS option.
+              const [v] = await tx
+                .update(productVariants)
+                .set({ stock: sql`${productVariants.stock} - ${it.quantity}` })
+                .where(and(eq(productVariants.id, it.variantId), eq(productVariants.productId, prod.id), eq(productVariants.isActive, true), gte(productVariants.stock, it.quantity)))
+                .returning({ id: productVariants.id, label: productVariants.label, price: productVariants.price });
+              if (!v) {
+                const [cur] = await tx.select({ label: productVariants.label, stock: productVariants.stock }).from(productVariants).where(eq(productVariants.id, it.variantId)).limit(1);
+                if (!cur) throw new OrderError("An option in your cart is no longer available", 409);
+                throw new OrderError(cur.stock <= 0 ? `"${prod.name}" (${cur.label}) is sold out` : `Only ${cur.stock} of "${prod.name}" (${cur.label}) left`, 409);
+              }
+              await tx.update(products).set({ stock: sql`GREATEST(${products.stock} - ${it.quantity}, 0)`, updatedAt: new Date() }).where(eq(products.id, prod.id));
+              lines.push({ productId: prod.id, variantId: v.id, variantLabel: v.label, name: `${prod.name} (${v.label})`, price: v.price ?? prod.price, quantity: it.quantity, image: prod.images[0] ?? null });
+              continue;
+            }
+
             const [row] = await tx
               .update(products)
               .set({ stock: sql`${products.stock} - ${it.quantity}`, updatedAt: new Date() })
               .where(and(eq(products.id, it.productId), eq(products.isActive, true), gte(products.stock, it.quantity)))
               .returning({ id: products.id, name: products.name, price: products.price, images: products.images });
-            if (!row) {
-              const [p] = await tx.select({ name: products.name, stock: products.stock, isActive: products.isActive }).from(products).where(eq(products.id, it.productId)).limit(1);
-              if (!p || !p.isActive) throw new OrderError("An item in your cart is no longer available", 409);
-              throw new OrderError(p.stock <= 0 ? `"${p.name}" is sold out` : `Only ${p.stock} of "${p.name}" left`, 409);
-            }
-            lines.push({ productId: row.id, name: row.name, price: row.price, quantity: it.quantity, image: row.images[0] ?? null });
+            if (!row) throw new OrderError(prod.stock <= 0 ? `"${prod.name}" is sold out` : `Only ${prod.stock} of "${prod.name}" left`, 409);
+            lines.push({ productId: row.id, variantId: null, variantLabel: null, name: row.name, price: row.price, quantity: it.quantity, image: row.images[0] ?? null });
           }
           const subtotal = lines.reduce((n, l) => n + l.price * l.quantity, 0);
           const fee = deliveryFee(input.district, subtotal, delivery);

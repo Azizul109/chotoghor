@@ -2,7 +2,10 @@
 
 import { useSyncExternalStore } from "react";
 
-export type CartItem = { productId: string; slug: string; name: string; price: number; image: string | null; quantity: number };
+export type CartItem = { productId: string; variantId?: string | null; variantLabel?: string | null; slug: string; name: string; price: number; image: string | null; quantity: number };
+
+/** One cart line per product + option (a size 20 and a size 21 are separate lines). */
+export const itemKey = (i: { productId: string; variantId?: string | null }) => `${i.productId}:${i.variantId ?? ""}`;
 
 const KEY = "cart:v1";
 const MAX_QTY = 20;
@@ -51,21 +54,27 @@ export const cart = {
   add(item: Omit<CartItem, "quantity">, quantity = 1, maxStock = MAX_QTY) {
     const items = [...read()];
     const cap = Math.min(MAX_QTY, maxStock);
-    const i = items.findIndex((x) => x.productId === item.productId);
+    const i = items.findIndex((x) => itemKey(x) === itemKey(item));
     if (i >= 0) items[i] = { ...items[i], ...item, quantity: Math.min(cap, items[i].quantity + quantity) };
     else items.push({ ...item, quantity: Math.min(cap, quantity) });
     write(items);
   },
-  setQuantity(productId: string, quantity: number) {
-    write(read().map((i) => (i.productId === productId ? { ...i, quantity: Math.max(1, Math.min(MAX_QTY, quantity)) } : i)));
+  setQuantity(key: string, quantity: number) {
+    write(read().map((i) => (itemKey(i) === key ? { ...i, quantity: Math.max(1, Math.min(MAX_QTY, quantity)) } : i)));
   },
-  remove(productId: string) { write(read().filter((i) => i.productId !== productId)); },
+  remove(key: string) { write(read().filter((i) => itemKey(i) !== key)); },
   /** Syncs prices from the live catalog; drops items that no longer exist. */
-  refresh(live: { id: string; price: number; stock: number; name: string; image: string | null }[]) {
+  refresh(live: { id: string; price: number; stock: number; name: string; image: string | null; variants?: { id: string; label: string; price: number; stock: number }[] }[]) {
     const map = new Map(live.map((p) => [p.id, p]));
     const next = read().flatMap((i) => {
       const p = map.get(i.productId);
       if (!p) return [];
+      if (i.variantId) {
+        const v = p.variants?.find((x) => x.id === i.variantId);
+        if (!v) return []; // option was removed
+        return [{ ...i, price: v.price, name: p.name, image: p.image, variantLabel: v.label }];
+      }
+      if (p.variants?.length) return []; // product gained options: customer must pick one
       return [{ ...i, price: p.price, name: p.name, image: p.image }];
     });
     if (JSON.stringify(next) !== JSON.stringify(read())) write(next);

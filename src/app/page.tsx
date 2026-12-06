@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ProductCard } from "@/components/ProductCard";
+import { TrustStrip } from "@/components/TrustStrip";
 import { site } from "@/config/site";
 import { getCategories, getProducts } from "@/lib/catalog";
 
@@ -17,6 +18,8 @@ export default async function Home() {
           <Link href="/shop" className="mt-8 inline-block rounded-full bg-accent px-6 py-3 font-semibold text-white hover:opacity-90">Shop now</Link>
         </div>
       </section>
+
+      <TrustStrip />
 
       <section className="mx-auto max-w-6xl px-4 py-10">
         <h2 className="mb-4 text-xl font-bold text-brand">Shop by category</h2>

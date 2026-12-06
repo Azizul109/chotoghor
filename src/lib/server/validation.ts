@@ -25,6 +25,15 @@ export const loginSchema = z.object({
 
 const nullableText = (max: number) => z.string().trim().max(max).transform((v) => v || null).nullable().optional();
 
+export const variantSchema = z.object({
+  id: z.string().uuid().optional(),
+  label: z.string().trim().min(1, "Give every option a name").max(60),
+  sku: z.string().trim().max(60).transform((v) => v || null).nullable().optional(),
+  price: z.number().int().min(0).max(10_000_000).nullable().optional(),
+  stock: z.number().int().min(0).max(1_000_000),
+  isActive: z.boolean().default(true),
+});
+
 export const productSchema = z.object({
   name: z.string().trim().min(2).max(160),
   slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and dashes").max(120).optional().or(z.literal("")),
@@ -35,6 +44,8 @@ export const productSchema = z.object({
   compareAtPrice: z.number().int().min(0).max(10_000_000).nullable().optional(),
   sku: nullableText(60),
   stock: z.number().int().min(0).max(1_000_000),
+  variantLabel: nullableText(30),
+  variants: z.array(variantSchema).max(40).default([]),
   images: z.array(ownImage).max(8).default([]),
   tags: z.array(z.string().trim().min(1).max(30)).max(15).default([]),
   isActive: z.boolean().default(true),
@@ -59,13 +70,17 @@ export function firstIssue(err: z.ZodError) {
 
 export const orderSchema = z.object({
   items: z
-    .array(z.object({ productId: z.string().uuid(), quantity: z.number().int().min(1).max(20) }))
+    .array(z.object({ productId: z.string().uuid(), variantId: z.string().uuid().nullable().optional(), quantity: z.number().int().min(1).max(20) }))
     .min(1, "Your cart is empty")
     .max(30)
     .transform((items) => {
-      const m = new Map<string, number>();
-      for (const i of items) m.set(i.productId, Math.min(20, (m.get(i.productId) ?? 0) + i.quantity));
-      return [...m].map(([productId, quantity]) => ({ productId, quantity }));
+      const m = new Map<string, { productId: string; variantId: string | null; quantity: number }>();
+      for (const i of items) {
+        const key = `${i.productId}:${i.variantId ?? ""}`;
+        const cur = m.get(key);
+        m.set(key, { productId: i.productId, variantId: i.variantId ?? null, quantity: Math.min(20, (cur?.quantity ?? 0) + i.quantity) });
+      }
+      return [...m.values()];
     }),
   customerName: z.string().trim().min(2, "Enter your name").max(80),
   phone: z.string().trim().transform((v, ctx) => {

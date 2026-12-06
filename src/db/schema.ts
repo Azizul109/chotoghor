@@ -36,6 +36,7 @@ export const products = pgTable(
     compareAtPrice: integer("compare_at_price"),
     sku: text("sku").unique(),
     stock: integer("stock").notNull().default(0),
+    variantLabel: text("variant_label"), // e.g. "Size" - the heading above the option buttons
     images: jsonb("images").$type<string[]>().notNull().default([]),
     tags: jsonb("tags").$type<string[]>().notNull().default([]),
     isActive: boolean("is_active").notNull().default(true),
@@ -46,6 +47,23 @@ export const products = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("products_category_idx").on(t.categoryId), index("products_active_idx").on(t.isActive)],
+);
+
+// Sizes/colours of a product. price null = same as the product price. products.stock is kept equal to
+// the sum of active variant stock so "sold out" and stock totals keep working everywhere.
+export const productVariants = pgTable(
+  "product_variants",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+    label: text("label").notNull(),
+    sku: text("sku"),
+    price: integer("price"),
+    stock: integer("stock").notNull().default(0),
+    sortOrder: integer("sort_order").notNull().default(0),
+    isActive: boolean("is_active").notNull().default(true),
+  },
+  (t) => [index("product_variants_product_idx").on(t.productId)],
 );
 
 export const siteSettings = pgTable("site_settings", {
@@ -101,6 +119,8 @@ export const orderItems = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     orderId: uuid("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
     productId: uuid("product_id").references(() => products.id, { onDelete: "set null" }),
+    variantId: uuid("variant_id").references(() => productVariants.id, { onDelete: "set null" }),
+    variantLabel: text("variant_label"),
     name: text("name").notNull(),
     price: integer("price").notNull(),
     quantity: integer("quantity").notNull(),

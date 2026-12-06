@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node --env-file-if-exists=.env.local --import tsx scripts/build-catalog.mts",
+    "prebuild": "node -e \"require('fs').rmSync('.next/cache/fetch-cache',{recursive:true,force:true})\" && node --env-file-if-exists=.env.local --import tsx scripts/build-catalog.mts",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
@@ -12,13 +12,15 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file-if-exists=.env.local --import tsx scripts/migrate.mts",
     "db:seed": "node --env-file-if-exists=.env.local --import tsx scripts/seed.mts",
+    "catalog:publish": "node --env-file-if-exists=.env.local --import tsx scripts/publish-catalog.mts",
     "catalog": "node --env-file-if-exists=.env.local --import tsx scripts/build-catalog.mts",
     "admin:create": "node --env-file-if-exists=.env.local --import tsx scripts/create-admin.mts",
     "e2e": "node --env-file-if-exists=.env.local e2e/shop-flow.mjs",
     "backup": "node --env-file-if-exists=.env.local --import tsx scripts/backup.mts",
     "restore": "node --env-file-if-exists=.env.local --import tsx scripts/restore.mts",
     "e2e:admin": "node --env-file-if-exists=.env.local e2e/admin-orders.mjs",
-    "e2e:phase6": "node --env-file-if-exists=.env.local e2e/phase6-api.mjs"
+    "e2e:phase6": "node --env-file-if-exists=.env.local e2e/phase6-api.mjs",
+    "seed:extra": "node --env-file-if-exists=.env.local --import tsx scripts/seed-extra.mts"
   },
   "dependencies": {
     "@neon/config": "^1.14.17",

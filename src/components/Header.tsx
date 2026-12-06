@@ -23,6 +23,7 @@ export async function Header() {
       <div className="bg-brand text-xs text-white">
         <div className="mx-auto flex max-w-6xl items-center justify-center gap-2 px-4 py-1.5 sm:justify-start">
           <TruckIcon /> <span>Delivery across Bangladesh<span className="hidden sm:inline"> · Cash on delivery available</span></span>
+          {site.phone && <a href={`tel:${site.phone}`} className="ml-auto hidden font-medium hover:underline sm:inline">Hotline {site.phone}{site.hours ? ` · ${site.hours}` : ""}</a>}
         </div>
       </div>
 

@@ -27,7 +27,7 @@ await page.getByText("No orders in this account yet").waitFor();
 
 // 2) place an order while signed in
 await page.goto(`${base}/product/soft-plush-teddy-bear`);
-await page.getByRole("button", { name: "Add to cart" }).click();
+await page.getByRole("button", { name: "Add to cart" }).first().click();
 await page.goto(`${base}/checkout`);
 await page.getByLabel("Mobile number").fill(phone);
 await page.getByLabel("Full address").fill("House 3, Road 5, Test Area");

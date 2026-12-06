@@ -1,9 +1,21 @@
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { defaultDelivery, type DeliverySettings } from "./delivery";
-import type { CatalogCategory, CatalogProduct, CatalogSnapshot } from "./catalog-types";
+import type { CatalogCategory, CatalogProduct, CatalogSnapshot, CatalogVariant } from "./catalog-types";
 
-const { products, categories, siteSettings, reviews } = schema;
+const { products, categories, siteSettings, reviews, productVariants } = schema;
+
+async function variantMap(): Promise<Map<string, CatalogVariant[]>> {
+  const rows = await getDb().select().from(productVariants).where(eq(productVariants.isActive, true)).orderBy(asc(productVariants.sortOrder), asc(productVariants.label));
+  const m = new Map<string, CatalogVariant[]>();
+  for (const v of rows) m.set(v.productId, [...(m.get(v.productId) ?? []), { id: v.id, label: v.label, price: v.price ?? -1, stock: v.stock }]);
+  return m;
+}
+
+/** Variants priced "same as product" get the product price filled in. */
+function withPrices(vs: CatalogVariant[] | undefined, productPrice: number): CatalogVariant[] | undefined {
+  return vs?.map((v) => ({ ...v, price: v.price < 0 ? productPrice : v.price }));
+}
 
 async function ratingMap(): Promise<Map<string, { avg: number; count: number }>> {
   const rows = await getDb()
@@ -39,8 +51,12 @@ export async function getProducts(): Promise<CatalogProduct[]> {
     .leftJoin(categories, eq(products.categoryId, categories.id))
     .where(eq(products.isActive, true))
     .orderBy(desc(products.createdAt));
-  const ratings = await ratingMap();
-  return rows.map(({ p, categorySlug }) => ({
+  const [ratings, variants] = await Promise.all([ratingMap(), variantMap()]);
+  return rows.map(({ p, categorySlug }) => {
+    const vs = withPrices(variants.get(p.id), p.price);
+    return {
+    variantLabel: vs ? p.variantLabel : undefined,
+    variants: vs,
     ratingAvg: ratings.get(p.id)?.avg,
     ratingCount: ratings.get(p.id)?.count,
     id: p.id,
@@ -48,14 +64,15 @@ export async function getProducts(): Promise<CatalogProduct[]> {
     name: p.name,
     shortDescription: p.shortDescription,
     categorySlug,
-    price: p.price,
+    price: vs ? Math.min(...vs.map((v) => v.price)) : p.price,
     compareAtPrice: p.compareAtPrice,
-    stock: p.stock,
+    stock: vs ? vs.reduce((n, v) => n + v.stock, 0) : p.stock,
     image: p.images[0] ?? null,
     isFeatured: p.isFeatured,
     tags: p.tags,
     createdAt: p.createdAt.toISOString(),
-  }));
+    };
+  });
 }
 
 export async function getProductBySlug(slug: string): Promise<ProductDetail | null> {
@@ -68,7 +85,10 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
   if (!row) return null;
   const { p } = row;
   const rating = (await ratingMap()).get(p.id);
+  const vs = withPrices((await variantMap()).get(p.id), p.price);
   return {
+    variantLabel: vs ? p.variantLabel : undefined,
+    variants: vs,
     ratingAvg: rating?.avg,
     ratingCount: rating?.count,
     id: p.id,
@@ -78,9 +98,9 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
     description: p.description,
     categorySlug: row.categorySlug,
     categoryName: row.categoryName,
-    price: p.price,
+    price: vs ? Math.min(...vs.map((v) => v.price)) : p.price,
     compareAtPrice: p.compareAtPrice,
-    stock: p.stock,
+    stock: vs ? vs.reduce((n, v) => n + v.stock, 0) : p.stock,
     image: p.images[0] ?? null,
     images: p.images,
     sku: p.sku,

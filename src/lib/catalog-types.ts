@@ -1,3 +1,5 @@
+export type CatalogVariant = { id: string; label: string; price: number; stock: number };
+
 export type CatalogProduct = {
   id: string;
   slug: string;
@@ -11,6 +13,8 @@ export type CatalogProduct = {
   isFeatured: boolean;
   tags: string[];
   createdAt: string;
+  variantLabel?: string | null;
+  variants?: CatalogVariant[]; // present only when the product has sizes/colours
   ratingAvg?: number; // approved reviews only; absent when none
   ratingCount?: number;
 };

@@ -33,3 +33,33 @@ require attribution if they stay on a public site.
 | wooden-educational-blocks | [A pile of alphabet wooden blocks.jpg](https://commons.wikimedia.org/wiki/File:A_pile_of_alphabet_wooden_blocks.jpg) | Bobjgalindo | CC BY 4.0 |
 | soft-plush-teddy-bear | ["Winston" 4.5" Tyber Plush (9694145661).jpg](https://commons.wikimedia.org/wiki/File:%22Winston%22_4.5%22_Tyber_Plush_(9694145661).jpg) | thepeachpeddler from USA | CC BY-SA 2.0 |
 | soft-plush-teddy-bear | ["Winston" 4.5" Tyber Plush (9694145973).jpg](https://commons.wikimedia.org/wiki/File:%22Winston%22_4.5%22_Tyber_Plush_(9694145973).jpg) | thepeachpeddler from USA | CC BY-SA 2.0 |
+| soft-velvet-baby-shoes | [Baby Shoes (16604536073).jpg](https://commons.wikimedia.org/wiki/File:Baby_Shoes_(16604536073).jpg) | Yacine Hichri | CC BY 2.0 |
+| cotton-anti-skid-baby-socks-set | [003 2018 04 03 Babyausstattung.jpg](https://commons.wikimedia.org/wiki/File:003_2018_04_03_Babyausstattung.jpg) | Friedrich Haag | CC BY-SA 4.0 |
+| cotton-anti-skid-baby-socks-set | [I love Holland baby socks from the SoLow, Oude Pekela (2019) 01.jpg](https://commons.wikimedia.org/wiki/File:I_love_Holland_baby_socks_from_the_SoLow,_Oude_Pekela_(2019)_01.jpg) | Donald Trung Quoc Don (Chữ Hán: 徵國單) - Wikimedia Commons - © CC BY-SA 4.0 Intern | CC BY-SA 4.0 |
+| soft-sole-newborn-booties | [Knit baby booties - Flickr - normanack.jpg](https://commons.wikimedia.org/wiki/File:Knit_baby_booties_-_Flickr_-_normanack.jpg) | normanack | CC BY 2.0 |
+| soft-sole-newborn-booties | [Norse-Borgen Solid Pink Baby Booties (Girl's) (4264764477).jpg](https://commons.wikimedia.org/wiki/File:Norse-Borgen_Solid_Pink_Baby_Booties_(Girl%27s)_(4264764477).jpg) | marie smith | CC BY 2.0 |
+| newborn-cotton-romper-set | [A romper suit.jpg](https://commons.wikimedia.org/wiki/File:A_romper_suit.jpg) | Jajabis | CC BY-SA 4.0 |
+| baby-knit-winter-cap | [Bundles for Babies class helps expecting parents (4082183).jpg](https://commons.wikimedia.org/wiki/File:Bundles_for_Babies_class_helps_expecting_parents_(4082183).jpg) | U.S. Air Force photo by Airman William Tracy | Public domain |
+| muslin-swaddle-blanket | [Afugan.jpg](https://commons.wikimedia.org/wiki/File:Afugan.jpg) | Bmeg | CC BY-SA 3.0 |
+| baby-bibs-set | [Bib MET CI41.15.22.jpg](https://commons.wikimedia.org/wiki/File:Bib_MET_CI41.15.22.jpg) | unknown | CC0 |
+| baby-bibs-set | [Canadian bib (3439832117).jpg](https://commons.wikimedia.org/wiki/File:Canadian_bib_(3439832117).jpg) | hobvias sudoneighm from Seattle, United States of America | CC BY 2.0 |
+| baby-bath-tub | [Baby bathing tub 02.jpg](https://commons.wikimedia.org/wiki/File:Baby_bathing_tub_02.jpg) | Kritzolina | CC BY-SA 4.0 |
+| lightweight-travel-stroller | [BabyCarriage 20210711 130332.jpg](https://commons.wikimedia.org/wiki/File:BabyCarriage_20210711_130332.jpg) | Ka23 13 | CC BY-SA 4.0 |
+| baby-high-chair | [Baby High Chair (50841207558).jpg](https://commons.wikimedia.org/wiki/File:Baby_High_Chair_(50841207558).jpg) | ajay_suresh | CC BY 2.0 |
+| baby-high-chair | [Baby chair.jpg](https://commons.wikimedia.org/wiki/File:Baby_chair.jpg) | Sally V | CC BY-SA 4.0 |
+| baby-walker-activity | [Baby Walker (50842018142).jpg](https://commons.wikimedia.org/wiki/File:Baby_Walker_(50842018142).jpg) | ajay_suresh | CC BY 2.0 |
+| ergonomic-baby-carrier | [BabyBjörn baby carrier and baby bouncer.jpg](https://commons.wikimedia.org/wiki/File:BabyBj%C3%B6rn_baby_carrier_and_baby_bouncer.jpg) | BabyBjörn AB | CC BY-SA 4.0 |
+| baby-rattle-teether-set | [Assortment of five baby rattles.jpg](https://commons.wikimedia.org/wiki/File:Assortment_of_five_baby_rattles.jpg) | Zeromonk | CC BY-SA 4.0 |
+| baby-rattle-teether-set | [Baby tattle toy.jpg](https://commons.wikimedia.org/wiki/File:Baby_tattle_toy.jpg) | Zeromonk | CC BY-SA 4.0 |
+| kids-ride-on-car | [Children’s Ride-on Cars at Family Play Park.jpg](https://commons.wikimedia.org/wiki/File:Children%E2%80%99s_Ride-on_Cars_at_Family_Play_Park.jpg) | Confidence24 | CC BY-SA 4.0 |
+| kids-ride-on-car | [MOBO TOYS (23936803793).jpg](https://commons.wikimedia.org/wiki/File:MOBO_TOYS_(23936803793).jpg) | JOHN K THORNE PHOTOGRAPHY  (JOHN K THORNE FILMS) from NARNIA , Narnia | CC BY 2.0 |
+| baby-feeding-bottle | [Baby bottle.jpg](https://commons.wikimedia.org/wiki/File:Baby_bottle.jpg) | Fgnievinski | CC BY-SA 4.0 |
+| baby-feeding-bottle | [Baby bottle made from Jena glass BW 2026-10-01 16-38-12.jpg](https://commons.wikimedia.org/wiki/File:Baby_bottle_made_from_Jena_glass_BW_2026-10-01_16-38-12.jpg) | Berthold Werner | CC BY-SA 4.0 |
+| table-lamp-ceramic | [2024.08.09 Vintage Yugoslavia Table Lamp 1970s 01.jpg](https://commons.wikimedia.org/wiki/File:2024.08.09_Vintage_Yugoslavia_Table_Lamp_1970s_01.jpg) | Agbarto | CC BY-SA 4.0 |
+| table-lamp-ceramic | [2026.06.05 USSR Milk Glass Table Lamp 01.jpg](https://commons.wikimedia.org/wiki/File:2026.06.05_USSR_Milk_Glass_Table_Lamp_01.jpg) | Tess Mattew | CC BY-SA 4.0 |
+| wooden-wall-shelf-set | [California Kitchen Floor Tiles 11.jpg](https://commons.wikimedia.org/wiki/File:California_Kitchen_Floor_Tiles_11.jpg) | Stilfehler | CC BY-SA 4.0 |
+| photo-frame-collage-set | [Photograph wall gallery in home with photo frames on wall a bookcase and an end table with lamp (16333989232).jpg](https://commons.wikimedia.org/wiki/File:Photograph_wall_gallery_in_home_with_photo_frames_on_wall_a_bookcase_and_an_end_table_with_lamp_(16333989232).jpg) | Personal Creations | CC BY 2.0 |
+| photo-frame-collage-set | [Photograph wall gallery in home with photo frames on wall (16333093181).jpg](https://commons.wikimedia.org/wiki/File:Photograph_wall_gallery_in_home_with_photo_frames_on_wall_(16333093181).jpg) | Personal Creations | CC BY 2.0 |
+| scented-candle-jar-set | [3 Teelichter in Schraubgläsern.JPG](https://commons.wikimedia.org/wiki/File:3_Teelichter_in_Schraubgl%C3%A4sern.JPG) | 4028mdk09 | CC BY-SA 3.0 |
+| canvas-tote-bag | [Baghashtag-Kanvas-Bez-Canta.jpg](https://commons.wikimedia.org/wiki/File:Baghashtag-Kanvas-Bez-Canta.jpg) | Efkanakbiyik | CC0 |
+| canvas-tote-bag | [Canvas two-tone tote Navy and Natural7 (9038437258).jpg](https://commons.wikimedia.org/wiki/File:Canvas_two-tone_tote_Navy_and_Natural7_(9038437258).jpg) | Tom Beatty | CC BY 2.0 |

@@ -30,3 +30,10 @@ during `next build`, so do not use that file name for backups.
 - **Tests:** `npm test`; browser/API checks `npm run e2e`, `e2e:admin`, `e2e:phase6` (see `e2e/`), best run against `next start`.
 
 See `docs/GO_LIVE.md` before deploying.
+
+## Storefront upgrade (options, filters, info pages)
+- **Options:** products can have sizes/colours/ages, each with its own stock (and optional price). Admin: product editor > "Sizes / colours".
+- **Browse:** shop and category pages share one browser with price, age/size, stock and sale filters, sorting, quick view and add-to-cart on the card.
+- **Info pages:** about, contact, shipping, returns, terms, privacy, payment methods; footer, hotline bar and WhatsApp button come from `NEXT_PUBLIC_SHOP_*`.
+- **Sample data:** `IMAGE_DIR=<folder> npm run seed:extra` adds extra products with photos; `npm run catalog:publish` pushes the catalog snapshot.
+- **Build note:** `npm run build` clears Next's fetch cache first, because a stale cache once baked old categories into static pages.

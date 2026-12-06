@@ -80,7 +80,7 @@ ck("admin customers page lists customer", true);
 
 // ---- checkout with coupon
 await page.goto(`${base}/product/${prod.slug}`);
-await page.getByRole("button", { name: "Add to cart" }).click();
+await page.getByRole("button", { name: "Add to cart" }).first().click();
 await page.goto(`${base}/checkout`);
 await page.getByLabel("Coupon code").fill("NOPE-CODE");
 await page.getByRole("button", { name: "Apply" }).click();
@@ -120,7 +120,7 @@ for (let i = 0; i < 60; i++) {
 const cdp = await ctx.newCDPSession(page);
 await cdp.send("Network.clearBrowserCache"); // catalog.json is cached ~30s; the API itself refuses immediately
 await page.goto(`${base}/product/${prod.slug}`);
-await page.getByRole("button", { name: "Add to cart" }).click();
+await page.getByRole("button", { name: "Add to cart" }).first().click();
 await page.goto(`${base}/checkout`);
 await page.getByText(/not taking new orders/).waitFor({ timeout: 20000 }).catch(async (e) => { if (shots) await page.screenshot({ path: `${shots}/fail-checkout.png`, fullPage: true }); console.log("URL", page.url()); throw e; });
 ck("checkout shows pause message and button disabled", await page.getByRole("button", { name: /Place order/ }).isDisabled());
