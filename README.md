@@ -37,3 +37,11 @@ See `docs/GO_LIVE.md` before deploying.
 - **Info pages:** about, contact, shipping, returns, terms, privacy, payment methods; footer, hotline bar and WhatsApp button come from `NEXT_PUBLIC_SHOP_*`.
 - **Sample data:** `IMAGE_DIR=<folder> npm run seed:extra` adds extra products with photos; `npm run catalog:publish` pushes the catalog snapshot.
 - **Build note:** `npm run build` clears Next's fetch cache first, because a stale cache once baked old categories into static pages.
+
+## Bangla / English (বাংলা)
+- `src/lib/i18n.tsx`: `LangProvider`, `useLang()` (`t`, `pick`, `num`, `price`, `date`), `<T en bn />`, `<Pick />`, `<Price />`, `<LangSwitch />`. The choice is saved in `localStorage` (`lang`). Pages stay static and render English first, then switch after load.
+- Write new UI text with `t("English", "বাংলা")` in client components or `<T en=... bn=... />` in server components. English must stay unchanged.
+- Product/category Bangla text lives in `name_bn`, `short_description_bn`, `description_bn`, `variant_label_bn` (migration 0006). Admin: product form "Bangla text" section and the Bangla name box on the Categories page. Empty means English is shown.
+- `npm run e2e:bangla` checks the switch on 15 pages. `scripts/seed-bangla.mts` adds Bangla text to the sample products.
+- Not translated: admin panel, server error messages, size/colour option names, order-item names saved on past orders, page titles and SEO text.
+
