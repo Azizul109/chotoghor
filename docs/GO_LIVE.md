@@ -1,0 +1,41 @@
+# Go-live checklist (free tier)
+
+## 1. Accounts and environment
+Set these in Netlify (Site settings > Environment variables). Never commit them.
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | Neon **production** branch, pooled connection string |
+| `DATABASE_URL_UNPOOLED` | Neon production, direct string (migrations) |
+| `AUTH_SECRET` | 32+ random characters (`openssl rand -hex 32`). Use a NEW one, not the dev value |
+| `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_BUCKET` | Supabase storage |
+| `NEXT_PUBLIC_CATALOG_URL` | public URL of `catalog/catalog.json` in Supabase |
+| `NEXT_PUBLIC_SITE_URL` | your real https domain (used in SEO and JSON-LD) |
+| `NETLIFY_BUILD_HOOK_URL` | optional, powers the admin "Publish site" button |
+
+## 2. First deploy
+1. `npm run db:migrate` against the production database (`.env.neon-production.backup` holds the strings; load them into the shell, do not rename it to `.env.production.local`).
+2. `npm run admin:create -- you@example.com "Your Name"` for the first admin.
+3. Add products and images in the admin, then press **Publish site** so product pages are rebuilt.
+4. Place one test COD order, move it through confirm > pack > ship > deliver, then cancel a second one.
+
+## 3. Nightly backup and keep-alive
+`.github/workflows/nightly.yml` runs every night. Add repository secrets `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SITE_URL`.
+- Backups go to the **private** `backups` bucket (14 newest kept). They contain customer data and password hashes.
+- `/api/health` is called so Neon and Supabase never go idle (Supabase pauses a free project after a week of inactivity).
+- Restore into an empty, migrated database: `npm run restore -- latest` (or a file path). `--dry-run` only checks the file.
+- Note: restore into an empty database has not been exercised against a live database yet. Practise once on a throwaway Neon branch before you rely on it.
+
+## 4. Security notes
+- CSP and other headers are set in `next.config.ts`; `src/proxy.ts` blocks cross-site writes (CSRF).
+- Product and category images must come from your own Supabase storage.
+- Sessions last 14 days. Resetting a customer's password does not sign out existing sessions; change `AUTH_SECRET` to sign everyone out.
+- Kill switch: Admin > Settings > Pause new orders. The storefront message can take about a minute to appear (CDN cache); the server refuses orders immediately.
+
+## 5. Free-tier limits to watch
+- Netlify: 300 credits/month; the site is suspended if exceeded. Static pages + a few API calls stay well inside it.
+- Supabase: 1 GB storage (admin shows usage; uploads stop at 90%).
+- Neon: compute sleeps when idle, so the first request after a pause is slower.
+
+## 6. Not built yet
+Online payment (SSLCommerz, Phase 4), order emails/SMS, mobile app.

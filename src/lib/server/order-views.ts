@@ -13,7 +13,7 @@ export async function orderDetail(order: OrderRow) {
   return {
     order: {
       number: order.number, status: order.status, paymentMethod: order.paymentMethod, paymentStatus: order.paymentStatus,
-      customerName: order.customerName, address: order.address, district: order.district,
+      customerName: order.customerName, address: order.address, courierName: order.courierName, trackingCode: order.trackingCode, district: order.district,
       subtotal: order.subtotal, deliveryFee: order.deliveryFee, discount: order.discount, total: order.total, createdAt: order.createdAt,
     },
     items: items.map((i) => ({ name: i.name, price: i.price, quantity: i.quantity, image: i.image })),

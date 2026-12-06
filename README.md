@@ -22,3 +22,11 @@ therefore uses no serverless functions. Shop name and currency: `src/config/site
 ## Env
 Copy `.env.example` to `.env.local`. Next.js also loads `.env.production.local`
 during `next build`, so do not use that file name for backups.
+
+## Phases 5-7 additions
+- **Orders:** status workflow with courier/tracking, cancel/return with restock, CSV export, invoice and packing slip, dashboard.
+- **Customers:** coupons, verified-purchase reviews with moderation, wishlist, change password; admin can reset a customer's password.
+- **Safety:** security headers + CSRF check, own-storage-only images, pause-orders switch, nightly backup (`npm run backup`, `npm run restore`), `/api/health`.
+- **Tests:** `npm test`; browser/API checks `npm run e2e`, `e2e:admin`, `e2e:phase6` (see `e2e/`), best run against `next start`.
+
+See `docs/GO_LIVE.md` before deploying.

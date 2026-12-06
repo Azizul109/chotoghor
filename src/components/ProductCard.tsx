@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { CatalogProduct } from "@/lib/catalog-types";
 import { discountPercent, formatPrice } from "@/lib/format";
 import { ProductImage } from "./ProductImage";
+import { Stars } from "./Stars";
 
 export function ProductCard({ product }: { product: CatalogProduct }) {
   const off = discountPercent(product.price, product.compareAtPrice);
@@ -15,6 +16,7 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
       </div>
       <div className="p-3">
         <h3 className="line-clamp-2 min-h-10 text-sm font-medium text-slate-800 group-hover:text-brand">{product.name}</h3>
+        {product.ratingCount ? <div className="mt-1"><Stars value={product.ratingAvg ?? 0} count={product.ratingCount} size={12} /></div> : null}
         <div className="mt-1 flex items-baseline gap-2">
           <span className="font-semibold text-brand">{formatPrice(product.price)}</span>
           {product.compareAtPrice && product.compareAtPrice > product.price && (

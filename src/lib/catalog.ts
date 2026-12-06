@@ -1,9 +1,18 @@
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { defaultDelivery, type DeliverySettings } from "./delivery";
 import type { CatalogCategory, CatalogProduct, CatalogSnapshot } from "./catalog-types";
 
-const { products, categories, siteSettings } = schema;
+const { products, categories, siteSettings, reviews } = schema;
+
+async function ratingMap(): Promise<Map<string, { avg: number; count: number }>> {
+  const rows = await getDb()
+    .select({ productId: reviews.productId, avg: sql<number>`round(avg(${reviews.rating})::numeric, 1)::float`, count: sql<number>`count(*)::int` })
+    .from(reviews)
+    .where(eq(reviews.status, "approved"))
+    .groupBy(reviews.productId);
+  return new Map(rows.map((r) => [r.productId, { avg: r.avg, count: r.count }]));
+}
 
 export type ProductDetail = CatalogProduct & {
   description: string | null;
@@ -30,7 +39,10 @@ export async function getProducts(): Promise<CatalogProduct[]> {
     .leftJoin(categories, eq(products.categoryId, categories.id))
     .where(eq(products.isActive, true))
     .orderBy(desc(products.createdAt));
+  const ratings = await ratingMap();
   return rows.map(({ p, categorySlug }) => ({
+    ratingAvg: ratings.get(p.id)?.avg,
+    ratingCount: ratings.get(p.id)?.count,
     id: p.id,
     slug: p.slug,
     name: p.name,
@@ -55,7 +67,10 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
     .limit(1);
   if (!row) return null;
   const { p } = row;
+  const rating = (await ratingMap()).get(p.id);
   return {
+    ratingAvg: rating?.avg,
+    ratingCount: rating?.count,
     id: p.id,
     slug: p.slug,
     name: p.name,
@@ -82,7 +97,15 @@ export async function getDeliverySettings(): Promise<DeliverySettings> {
   return { ...defaultDelivery, ...((row?.value as Partial<DeliverySettings>) ?? {}) };
 }
 
+export type StoreSettings = { ordersPaused: boolean; message: string };
+export const defaultStore: StoreSettings = { ordersPaused: false, message: "We are not taking new orders right now. Please check back soon." };
+
+export async function getStoreSettings(): Promise<StoreSettings> {
+  const [row] = await getDb().select().from(siteSettings).where(eq(siteSettings.key, "store")).limit(1);
+  return { ...defaultStore, ...((row?.value as Partial<StoreSettings>) ?? {}) };
+}
+
 export async function buildSnapshot(): Promise<CatalogSnapshot> {
-  const [cats, prods, delivery] = await Promise.all([getCategories(), getProducts(), getDeliverySettings()]);
-  return { generatedAt: new Date().toISOString(), delivery, categories: cats, products: prods };
+  const [cats, prods, delivery, store] = await Promise.all([getCategories(), getProducts(), getDeliverySettings(), getStoreSettings()]);
+  return { generatedAt: new Date().toISOString(), delivery, store, categories: cats, products: prods };
 }

@@ -38,7 +38,8 @@ await page.getByText("Your order is placed").waitFor({ timeout: 15000 });
 ck("signed-in order placed", /^CH-/.test(number), number);
 
 // 3) My orders shows it; header has the link; opening it needs no phone
-await page.getByRole("link", { name: "My orders" }).first().click();
+await page.getByRole("button", { name: "Account menu" }).click();
+await page.getByRole("menuitem", { name: "My orders" }).click();
 await page.waitForURL("**/account/orders");
 await page.getByText(number).waitFor({ timeout: 15000 });
 ck("My orders lists the new order with its items", (await page.getByText("Soft Plush Teddy Bear x 1").count()) === 1);

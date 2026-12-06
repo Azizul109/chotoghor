@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import { LiveOffer } from "@/components/LiveOffer";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductImage } from "@/components/ProductImage";
+import { Reviews } from "@/components/Reviews";
+import { Stars } from "@/components/Stars";
+import { WishlistButton } from "@/components/WishlistButton";
 import { site } from "@/config/site";
 import { getProductBySlug, getProducts } from "@/lib/catalog";
 
@@ -39,6 +42,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     description: p.shortDescription ?? p.description ?? undefined,
     sku: p.sku ?? undefined,
     image: p.images.length ? p.images : undefined,
+    ...(p.ratingCount ? { aggregateRating: { "@type": "AggregateRating", ratingValue: p.ratingAvg, reviewCount: p.ratingCount } } : {}),
     offers: {
       "@type": "Offer",
       url: `${site.url}/product/${p.slug}`,
@@ -63,8 +67,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </div>
         <div>
           <h1 className="text-2xl font-bold text-slate-900">{p.name}</h1>
+          {p.ratingCount ? <div className="mt-2"><Stars value={p.ratingAvg ?? 0} count={p.ratingCount} size={16} /></div> : null}
           {p.shortDescription && <p className="mt-2 text-slate-600">{p.shortDescription}</p>}
           <div className="mt-5"><LiveOffer initial={{ id: p.id, slug: p.slug, name: p.name, image: p.image, price: p.price, compareAtPrice: p.compareAtPrice, stock: p.stock }} /></div>
+          <div className="mt-4"><WishlistButton productId={p.id} /></div>
           {p.description && (
             <div className="mt-8">
               <h2 className="font-semibold text-brand">Description</h2>
@@ -73,6 +79,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           )}
         </div>
       </div>
+      <Reviews productId={p.id} />
       {related.length > 0 && (
         <section className="mt-14">
           <h2 className="mb-4 text-xl font-bold text-brand">You may also like</h2>

@@ -1,0 +1,30 @@
+name: Nightly backup and keep-alive
+
+# 1. Backs up the database to the private "backups" Supabase bucket (14 newest kept).
+# 2. Calls /api/health so the free Neon and Supabase projects never go idle (Supabase pauses
+#    projects after a week without activity).
+# Add these repository secrets: DATABASE_URL, SUPABASE_URL, SUPABASE_SECRET_KEY, SITE_URL.
+on:
+  schedule:
+    - cron: "17 20 * * *" # 02:17 Bangladesh time
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Back up database
+        run: npm run backup
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      - name: Keep-alive health check
+        run: curl --fail --silent --show-error --retry 3 --max-time 30 "${{ secrets.SITE_URL }}/api/health"

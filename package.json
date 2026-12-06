@@ -14,7 +14,11 @@
     "db:seed": "node --env-file-if-exists=.env.local --import tsx scripts/seed.mts",
     "catalog": "node --env-file-if-exists=.env.local --import tsx scripts/build-catalog.mts",
     "admin:create": "node --env-file-if-exists=.env.local --import tsx scripts/create-admin.mts",
-    "e2e": "node --env-file-if-exists=.env.local e2e/shop-flow.mjs"
+    "e2e": "node --env-file-if-exists=.env.local e2e/shop-flow.mjs",
+    "backup": "node --env-file-if-exists=.env.local --import tsx scripts/backup.mts",
+    "restore": "node --env-file-if-exists=.env.local --import tsx scripts/restore.mts",
+    "e2e:admin": "node --env-file-if-exists=.env.local e2e/admin-orders.mjs",
+    "e2e:phase6": "node --env-file-if-exists=.env.local e2e/phase6-api.mjs"
   },
   "dependencies": {
     "@neon/config": "^1.14.17",

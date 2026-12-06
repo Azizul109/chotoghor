@@ -1,3 +1,4 @@
+import { getStoreSettings } from "@/lib/catalog";
 import { clientIp, json, rateLimit, readSession } from "@/lib/server/auth";
 import { OrderError, createOrder } from "@/lib/server/orders";
 import { refreshCatalog } from "@/lib/server/publish";
@@ -11,11 +12,14 @@ export async function POST(req: Request) {
   // SSLCommerz is wired up in the next phase; COD only for now.
   if (d.paymentMethod !== "cod") return json({ error: "Online payment is not available yet" }, 400);
 
+  const store = await getStoreSettings();
+  if (store.ordersPaused) return json({ error: store.message }, 503);
+
   const session = await readSession(req);
   try {
     const { order, items } = await createOrder({ ...d, userId: session?.sub ?? null });
     await refreshCatalog(); // stock changed
-    return json({ order: { number: order.number, total: order.total, subtotal: order.subtotal, deliveryFee: order.deliveryFee, status: order.status, paymentMethod: order.paymentMethod }, items }, 201);
+    return json({ order: { number: order.number, total: order.total, discount: order.discount, subtotal: order.subtotal, deliveryFee: order.deliveryFee, status: order.status, paymentMethod: order.paymentMethod }, items }, 201);
   } catch (e) {
     if (e instanceof OrderError) return json({ error: e.message }, e.status);
     console.error("createOrder failed", e);

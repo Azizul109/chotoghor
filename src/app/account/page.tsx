@@ -10,6 +10,28 @@ type Profile = ApiUser & { phone: string | null; createdAt: string };
 type Order = { number: string; status: string; total: number; createdAt: string; items: { name: string; quantity: number }[] };
 const input = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand";
 
+function ChangePassword() {
+  const [cur, setCur] = useState(""); const [next, setNext] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null); const [busy, setBusy] = useState(false);
+  async function submit(e: React.FormEvent) {
+    e.preventDefault(); setBusy(true); setMsg(null);
+    try { await api("/api/v1/account/password", { method: "PATCH", json: { currentPassword: cur, newPassword: next } }); setCur(""); setNext(""); setMsg({ ok: true, text: "Password changed." }); }
+    catch (err) { setMsg({ ok: false, text: err instanceof Error ? err.message : "Could not change password" }); }
+    setBusy(false);
+  }
+  return (
+    <section className="rounded-xl border border-slate-200 p-5">
+      <h2 className="font-semibold">Change password</h2>
+      <form onSubmit={submit} className="mt-3 grid gap-4 sm:grid-cols-2">
+        <label className="block text-sm font-medium">Current password<input type="password" value={cur} onChange={(e) => setCur(e.target.value)} required autoComplete="current-password" className={input} /></label>
+        <label className="block text-sm font-medium">New password (8+ characters)<input type="password" value={next} onChange={(e) => setNext(e.target.value)} required minLength={8} autoComplete="new-password" className={input} /></label>
+        {msg && <p role="status" className={`rounded px-3 py-2 text-sm sm:col-span-2 ${msg.ok ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"}`}>{msg.text}</p>}
+        <div className="sm:col-span-2"><button disabled={busy} className="rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{busy ? "Saving..." : "Change password"}</button></div>
+      </form>
+    </section>
+  );
+}
+
 export default function AccountOverview() {
   const [p, setP] = useState<Profile | null>(null);
   const [orders, setOrders] = useState<Order[] | null>(null);
@@ -69,6 +91,7 @@ export default function AccountOverview() {
           <div className="sm:col-span-2"><button disabled={busy} className="rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{busy ? "Saving..." : "Save changes"}</button></div>
         </form>
       </section>
+      <ChangePassword />
     </div>
   );
 }

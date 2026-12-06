@@ -65,7 +65,7 @@ await shot("3-account");
 await page.reload();
 await page.getByLabel(/Mobile number/).waitFor();
 ck("mobile stored normalised (01755123456) after reload", (await page.getByLabel(/Mobile number/).inputValue()) === "01755123456");
-ck("account sidebar tabs", (await page.getByRole("navigation", { name: "Account" }).getByRole("link").allInnerTexts()).join("|") === "Overview|My orders|Track an order");
+ck("account sidebar tabs", (await page.getByRole("navigation", { name: "Account" }).getByRole("link").allInnerTexts()).join("|") === "Overview|My orders|Wishlist|Track an order");
 
 // checkout prefill
 await page.goto(`${base}/product/soft-plush-teddy-bear`);

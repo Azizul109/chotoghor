@@ -8,7 +8,7 @@ import { getRecentOrders, saveRecentOrder, type RecentOrder } from "@/lib/client
 import { formatPrice } from "@/lib/format";
 
 type Lookup = {
-  order: { number: string; status: string; paymentMethod: string; paymentStatus: string; customerName: string; address: string; district: string; subtotal: number; deliveryFee: number; total: number; createdAt: string };
+  order: { number: string; status: string; paymentMethod: string; paymentStatus: string; customerName: string; address: string; district: string; courierName: string | null; trackingCode: string | null; subtotal: number; deliveryFee: number; discount: number; total: number; createdAt: string };
   items: { name: string; price: number; quantity: number }[];
   events: { status: string; note: string | null; createdAt: string }[];
 };
@@ -28,6 +28,8 @@ function OrderInner() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [cancelMsg, setCancelMsg] = useState("");
+  const [cancelBusy, setCancelBusy] = useState(false);
 
   const [recName, setRecName] = useState("");
   const [recPhone, setRecPhone] = useState("");
@@ -72,6 +74,17 @@ function OrderInner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [n]);
 
+  async function cancelOrder() {
+    if (!data || !confirm("Cancel this order? This cannot be undone.")) return;
+    setCancelBusy(true); setCancelMsg("");
+    try {
+      await api("/api/v1/orders/cancel", { method: "POST", json: { number: data.order.number, phone } });
+      await load(data.order.number, phone, true);
+      setCancelMsg("Your order has been cancelled.");
+    } catch (e) { setCancelMsg(e instanceof Error ? e.message : "Could not cancel the order"); }
+    setCancelBusy(false);
+  }
+
   function copy() {
     navigator.clipboard?.writeText(data!.order.number).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); });
   }
@@ -92,6 +105,10 @@ function OrderInner() {
         </div>
         <p className="mt-2 text-sm text-slate-600">Status: <b className="text-brand">{label[data.order.status] ?? data.order.status}</b> · Payment: {data.order.paymentMethod === "cod" ? "Cash on delivery" : "Online"} ({data.order.paymentStatus})</p>
 
+        {(data.order.courierName || data.order.trackingCode) && (
+          <p className="mt-3 rounded-lg bg-indigo-50 px-3 py-2 text-sm text-indigo-900">Courier: <b>{data.order.courierName ?? "-"}</b>{data.order.trackingCode && <> · Tracking code: <b className="font-mono">{data.order.trackingCode}</b></>}</p>
+        )}
+
         <ol className="mt-5 space-y-3 border-l-2 border-slate-200 pl-4">
           {data.events.map((e, i) => (
             <li key={i} className="relative text-sm">
@@ -106,11 +123,19 @@ function OrderInner() {
           <ul className="space-y-1">{data.items.map((i, k) => <li key={k} className="flex justify-between gap-3"><span>{i.name} x {i.quantity}</span><span>{formatPrice(i.price * i.quantity)}</span></li>)}</ul>
           <dl className="mt-3 space-y-1 border-t border-slate-200 pt-3">
             <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatPrice(data.order.subtotal)}</dd></div>
+            {data.order.discount > 0 && <div className="flex justify-between text-green-700"><dt>Discount</dt><dd>-{formatPrice(data.order.discount)}</dd></div>}
             <div className="flex justify-between"><dt>Delivery</dt><dd>{data.order.deliveryFee === 0 ? "Free" : formatPrice(data.order.deliveryFee)}</dd></div>
             <div className="flex justify-between text-base font-bold text-brand"><dt>Total</dt><dd>{formatPrice(data.order.total)}</dd></div>
           </dl>
           <p className="mt-3 text-slate-600">Deliver to: {data.order.address}, {data.order.district}</p>
         </div>
+        {data.order.status === "pending" && (
+          <div className="mt-5">
+            <button onClick={cancelOrder} disabled={cancelBusy} className="rounded-full border border-red-300 px-5 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60">{cancelBusy ? "Cancelling..." : "Cancel this order"}</button>
+            <span className="ml-3 text-xs text-slate-500">Possible until we confirm it.</span>
+          </div>
+        )}
+        {cancelMsg && <p role="status" className="mt-3 text-sm text-slate-700">{cancelMsg}</p>}
         <Link href="/shop" className="mt-6 inline-block rounded-full bg-brand px-6 py-3 font-semibold text-white">Continue shopping</Link>
       </div>
     );

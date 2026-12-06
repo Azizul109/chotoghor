@@ -3,7 +3,7 @@ import { site } from "@/config/site";
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-slate-200 bg-soft">
+    <footer className="mt-16 border-t border-slate-200 bg-soft print:hidden">
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-sm text-slate-600 sm:grid-cols-3">
         <div>
           <p className="text-lg font-bold text-brand">{site.name}</p>

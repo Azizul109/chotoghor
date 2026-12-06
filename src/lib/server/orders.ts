@@ -2,8 +2,9 @@ import { and, eq, gte, sql } from "drizzle-orm";
 import { getTxDb, schema } from "@/db";
 import { getDeliverySettings } from "@/lib/catalog";
 import { deliveryFee, zoneFor } from "@/lib/delivery";
+import { couponDiscount, couponProblem } from "@/lib/coupon";
 
-const { products, orders, orderItems, orderEvents } = schema;
+const { products, orders, orderItems, orderEvents, coupons } = schema;
 
 export class OrderError extends Error {
   constructor(message: string, public status = 400) {
@@ -21,6 +22,7 @@ export type NewOrder = {
   district: string;
   note: string | null;
   paymentMethod: "cod" | "sslcommerz";
+  couponCode?: string | null;
 };
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -60,6 +62,18 @@ export async function createOrder(input: NewOrder) {
           }
           const subtotal = lines.reduce((n, l) => n + l.price * l.quantity, 0);
           const fee = deliveryFee(input.district, subtotal, delivery);
+          let discount = 0;
+          let couponCode: string | null = null;
+          if (input.couponCode) {
+            // Row lock + conditional increment: a coupon with 1 use left can't be spent twice.
+            const [c] = await tx.select().from(coupons).where(eq(coupons.code, input.couponCode)).for("update").limit(1);
+            if (!c) throw new OrderError("That coupon code is not valid", 400);
+            const problem = couponProblem(c, subtotal);
+            if (problem) throw new OrderError(problem, 400);
+            await tx.update(coupons).set({ usedCount: sql`${coupons.usedCount} + 1` }).where(eq(coupons.id, c.id));
+            discount = couponDiscount(c, subtotal);
+            couponCode = c.code;
+          }
           const [order] = await tx
             .insert(orders)
             .values({
@@ -75,7 +89,9 @@ export async function createOrder(input: NewOrder) {
               note: input.note,
               subtotal,
               deliveryFee: fee,
-              total: subtotal + fee,
+              couponCode,
+              discount,
+              total: subtotal + fee - discount,
             })
             .returning();
           await tx.insert(orderItems).values(lines.map((l) => ({ ...l, orderId: order.id })));

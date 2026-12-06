@@ -19,3 +19,4 @@ coverage/
 next-env.d.ts
 *.tsbuildinfo
 public/catalog.json
+backups/

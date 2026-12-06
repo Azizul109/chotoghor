@@ -10,6 +10,9 @@ const links = [
   { href: "/admin/products", label: "Products" },
   { href: "/admin/orders", label: "Orders" },
   { href: "/admin/categories", label: "Categories" },
+  { href: "/admin/customers", label: "Customers" },
+  { href: "/admin/coupons", label: "Coupons" },
+  { href: "/admin/reviews", label: "Reviews" },
   { href: "/admin/settings", label: "Settings" },
 ];
 
@@ -27,7 +30,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (!user) return <p className="p-10 text-center text-slate-500">Checking access...</p>;
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 md:flex-row">
-      <aside className="md:w-48">
+      <aside className="md:w-48 print:hidden">
         <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Admin</p>
         <nav className="flex gap-2 md:flex-col">
           {links.map((l) => (

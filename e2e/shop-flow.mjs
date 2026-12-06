@@ -61,13 +61,13 @@ ck("order still there after page reload", true);
 const p2 = await (await browser.newContext()).newPage();
 await p2.goto(`${base}/order`);
 await p2.getByLabel("Order number").fill(number);
-await p2.getByLabel("Mobile number").fill("+8801712345678");
+await p2.getByLabel("Mobile number").first().fill("+8801712345678");
 await p2.getByRole("button", { name: "Track order" }).click();
 await p2.getByText("Order placed").first().waitFor({ timeout: 15000 });
 ck("tracking lookup works from a new browser", true);
 await p2.goto(`${base}/order`);
 await p2.getByLabel("Order number").fill(number);
-await p2.getByLabel("Mobile number").fill("01999999999");
+await p2.getByLabel("Mobile number").first().fill("01999999999");
 await p2.getByRole("button", { name: "Track order" }).click();
 ck("tracking with wrong phone shows error", await p2.getByRole("alert").isVisible());
 

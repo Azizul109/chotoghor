@@ -19,7 +19,7 @@ function categories() {
 export async function Header() {
   const cats = await categories();
   return (
-    <header className="sticky top-0 z-40 bg-white shadow-sm">
+    <header className="sticky top-0 z-40 bg-white shadow-sm print:hidden">
       <div className="bg-brand text-xs text-white">
         <div className="mx-auto flex max-w-6xl items-center justify-center gap-2 px-4 py-1.5 sm:justify-start">
           <TruckIcon /> <span>Delivery across Bangladesh<span className="hidden sm:inline"> · Cash on delivery available</span></span>

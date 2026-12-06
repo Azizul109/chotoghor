@@ -9,6 +9,7 @@ import { Avatar } from "./Avatar";
 const tabs = [
   { href: "/account", label: "Overview" },
   { href: "/account/orders", label: "My orders" },
+  { href: "/account/wishlist", label: "Wishlist" },
   { href: "/order", label: "Track an order" },
 ];
 
