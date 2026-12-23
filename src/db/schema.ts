@@ -1,4 +1,5 @@
-import { boolean, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 export const userRole = pgEnum("user_role", ["customer", "admin"]);
 
@@ -22,7 +23,7 @@ export const users = pgTable("users", {
   roleId: uuid("role_id").references(() => adminRoles.id, { onDelete: "set null" }), // admins only
   security: jsonb("security").$type<{ q: string[]; a: string[] }>(), // password recovery questions; answers are hashed
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [uniqueIndex("users_one_super_admin").on(t.isSuperAdmin).where(sql`${t.isSuperAdmin}`)]); // never more than one
 
 export const categories = pgTable("categories", {
   id: uuid("id").primaryKey().defaultRandom(),
