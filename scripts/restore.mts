@@ -18,11 +18,11 @@ if (!url) throw new Error("DATABASE_URL not set");
 let raw: Buffer;
 if (arg === "latest") {
   const sb = createClient(new URL(process.env.SUPABASE_URL!).origin, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } });
-  const { data } = await sb.storage.from("backups").list("", { limit: 200 });
+  const { data } = await sb.storage.from(process.env.SUPABASE_BACKUP_BUCKET ?? "backups").list("", { limit: 200 });
   const newest = (data ?? []).map((f) => f.name).filter((n) => n.startsWith("backup-")).sort().pop();
   if (!newest) throw new Error("No backups found in the bucket");
   console.log("Using", newest);
-  const dl = await sb.storage.from("backups").download(newest);
+  const dl = await sb.storage.from(process.env.SUPABASE_BACKUP_BUCKET ?? "backups").download(newest);
   if (dl.error) throw new Error(dl.error.message);
   raw = Buffer.from(await dl.data.arrayBuffer());
 } else raw = readFileSync(arg);

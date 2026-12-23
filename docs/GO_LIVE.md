@@ -28,7 +28,7 @@ The first admin created this way is the **super admin**. Other admins and their 
 
 ## 3. Nightly backup and keep-alive
 `.github/workflows/nightly.yml` runs twice a day once it is on the default branch (`main`). Add repository secrets `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `SITE_URL` after deploying.
-- Backups go to the **private** `backups` bucket (14 newest kept). They contain customer data and password hashes.
+- Live backups go to the **private** `backups-live` bucket (14 newest kept); to restore one, set `SUPABASE_BACKUP_BUCKET=backups-live`. They contain customer data and password hashes.
 - The backup's Supabase calls keep the free project active (Supabase pauses a free project after a week of low database activity).
 - Images: run `npm run backup:images` after adding products. It copies them to `backups/storage/` on your computer. Do not rely on downloading from a paused project.
 - Restore into an empty, migrated database: `npm run restore -- latest` (or a file path). `--dry-run` only checks the file.

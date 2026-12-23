@@ -25,7 +25,7 @@ console.log(`Saved backups/${name} (${Math.round(file.length / 1024)} KB)`, coun
 
 if (process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY) {
   const sb = createClient(new URL(process.env.SUPABASE_URL).origin, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
-  const bucket = "backups";
+  const bucket = process.env.SUPABASE_BACKUP_BUCKET ?? "backups";
   await sb.storage.createBucket(bucket, { public: false }).catch(() => {}); // already exists is fine
   const up = await sb.storage.from(bucket).upload(name, file, { contentType: "application/gzip", upsert: true });
   if (up.error) throw new Error(`Upload failed: ${up.error.message}`);
