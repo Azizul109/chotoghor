@@ -7,6 +7,7 @@ import { api } from "@/lib/client/api";
 import { getRecentOrders, saveRecentOrder, type RecentOrder } from "@/lib/client/recentOrders";
 import { useLang } from "@/lib/i18n";
 import { statusLabelBn } from "@/lib/order-status";
+import { askConfirm } from "@/components/ConfirmDialog";
 
 type Lookup = {
   order: { number: string; status: string; paymentMethod: string; paymentStatus: string; customerName: string; address: string; district: string; courierName: string | null; trackingCode: string | null; subtotal: number; deliveryFee: number; discount: number; total: number; createdAt: string };
@@ -78,7 +79,7 @@ function OrderInner() {
   }, [n]);
 
   async function cancelOrder() {
-    if (!data || !confirm(t("Cancel this order? This cannot be undone.", "অর্ডারটি বাতিল করবেন? এটি আর ফেরানো যাবে না।"))) return;
+    if (!data || !(await askConfirm({ title: t("Cancel this order?", "অর্ডারটি বাতিল করবেন?"), message: t("This cannot be undone.", "এটি আর ফেরানো যাবে না।"), confirmLabel: t("Yes, cancel order", "হ্যাঁ, বাতিল করুন"), danger: true }))) return;
     setCancelBusy(true); setCancelMsg("");
     try {
       await api("/api/v1/orders/cancel", { method: "POST", json: { number: data.order.number, phone } });

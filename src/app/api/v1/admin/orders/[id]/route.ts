@@ -10,7 +10,7 @@ import { firstIssue } from "@/lib/server/validation";
 type Ctx = { params: Promise<{ id: string }> };
 
 export async function GET(req: Request, { params }: Ctx) {
-  const a = await requireAdmin(req);
+  const a = await requireAdmin(req, "orders.view");
   if (a instanceof Response) return a;
   const { id } = await params;
   const db = getDb();
@@ -32,7 +32,7 @@ const patchSchema = z.object({
 });
 
 export async function PATCH(req: Request, { params }: Ctx) {
-  const a = await requireAdmin(req);
+  const a = await requireAdmin(req, "orders.manage");
   if (a instanceof Response) return a;
   const { id } = await params;
   if (!z.string().uuid().safeParse(id).success) return json({ error: "Not found" }, 404);

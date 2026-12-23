@@ -4,7 +4,7 @@ import { refreshCatalog } from "@/lib/server/publish";
 // Refreshes the live catalog and, if NETLIFY_BUILD_HOOK_URL is set, triggers one site rebuild
 // so new products, names and descriptions get their own static pages.
 export async function POST(req: Request) {
-  const a = await requireAdmin(req);
+  const a = await requireAdmin(req, ["products.manage", "categories.manage", "settings.manage"]);
   if (a instanceof Response) return a;
   const catalog = await refreshCatalog();
   const hook = process.env.NETLIFY_BUILD_HOOK_URL;

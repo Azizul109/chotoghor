@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { LangProvider } from "@/lib/i18n";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { site } from "@/config/site";
 import "./globals.css";
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main className="flex-1">{children}</main>
           <Footer />
           <WhatsAppButton />
+          <ConfirmDialog />
         </LangProvider>
       </body>
     </html>

@@ -64,6 +64,13 @@
       "when": 1798029988755,
       "tag": "0008_fast_revanche",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798033879427,
+      "tag": "0009_small_jamie_braddock",
+      "breakpoints": true
     }
   ]
 }

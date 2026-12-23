@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Stars } from "@/components/Stars";
 import { api } from "@/lib/client/api";
+import { askConfirm } from "@/components/ConfirmDialog";
 
 type R = { id: string; rating: number; body: string; status: "pending" | "approved" | "rejected"; createdAt: string; customer: string; productName: string; productSlug: string };
 const tabs = ["pending", "approved", "rejected"] as const;
@@ -16,7 +17,7 @@ export default function AdminReviews() {
   useEffect(() => { load(); }, [load]);
 
   const set = (r: R, s: R["status"]) => api(`/api/v1/admin/reviews/${r.id}`, { method: "PATCH", json: { status: s } }).then(load).catch((e) => setErr(e.message));
-  const del = (r: R) => { if (confirm("Delete this review?")) api(`/api/v1/admin/reviews/${r.id}`, { method: "DELETE" }).then(load).catch((e) => setErr(e.message)); };
+  const del = async (r: R) => { if (await askConfirm({ title: "Delete review?", message: "This review will be deleted. This cannot be undone.", confirmLabel: "Delete review", danger: true })) api(`/api/v1/admin/reviews/${r.id}`, { method: "DELETE" }).then(load).catch((e) => setErr(e.message)); };
 
   return (
     <div className="space-y-4">

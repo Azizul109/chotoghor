@@ -2,7 +2,7 @@ import { normalizePhone } from "@/lib/delivery";
 import { clientIp, findUserByEmail, json, rateLimit } from "@/lib/server/auth";
 import { firstIssue, forgotSchema } from "@/lib/server/validation";
 
-const NO_MATCH = "We could not match that email and mobile number to an account with security questions. Please call us for help.";
+const NO_MATCH = "We could not match that email and mobile number to an account with security questions. If you never set them, call us: we will give you a temporary password, and you can set the questions after signing in.";
 
 // Step 1 of "forgot password": email + mobile -> which two questions to ask.
 export async function POST(req: Request) {

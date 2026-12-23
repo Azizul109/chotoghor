@@ -29,10 +29,14 @@ const db = getDb();
 const passwordHash = await bcrypt.hash(password, 10);
 const lower = email.toLowerCase();
 const [existing] = await db.select().from(schema.users).where(eq(schema.users.email, lower)).limit(1);
+// The first admin is the super admin, who can then create the others from the admin panel.
+const [boss] = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.isSuperAdmin, true)).limit(1);
+const superFlag = boss ? {} : { isSuperAdmin: true };
 if (existing) {
-  await db.update(schema.users).set({ role: "admin", passwordHash, name }).where(eq(schema.users.id, existing.id));
-  console.log(`Updated ${lower} -> admin`);
+  await db.update(schema.users).set({ role: "admin", passwordHash, name, ...superFlag }).where(eq(schema.users.id, existing.id));
+  console.log(`Updated ${lower} -> ${boss ? "admin" : "super admin"}`);
 } else {
-  await db.insert(schema.users).values({ email: lower, name, passwordHash, role: "admin" });
-  console.log(`Created admin ${lower}`);
+  await db.insert(schema.users).values({ email: lower, name, passwordHash, role: "admin", ...superFlag });
+  console.log(`Created ${boss ? "admin" : "super admin"} ${lower}`);
 }
+if (boss && boss.id !== existing?.id) console.log("A super admin already exists. Give this admin a role under Admin > Admins & roles.");

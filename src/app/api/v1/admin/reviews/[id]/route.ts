@@ -8,7 +8,7 @@ const { reviews } = schema;
 const patch = z.object({ status: z.enum(["approved", "rejected", "pending"]) });
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const a = await requireAdmin(req);
+  const a = await requireAdmin(req, "reviews.manage");
   if (a instanceof Response) return a;
   const { id } = await params;
   const parsed = patch.safeParse(await req.json().catch(() => null));
@@ -20,7 +20,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const a = await requireAdmin(req);
+  const a = await requireAdmin(req, "reviews.manage");
   if (a instanceof Response) return a;
   const { id } = await params;
   const [row] = await getDb().delete(reviews).where(eq(reviews.id, id)).returning({ id: reviews.id });

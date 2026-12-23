@@ -1,12 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useCan } from "@/lib/client/adminAccess";
 import { api } from "@/lib/client/api";
 import { formatPrice } from "@/lib/format";
+import { askConfirm } from "@/components/ConfirmDialog";
 
 type C = { id: string; name: string; email: string; phone: string | null; role: "customer" | "admin"; createdAt: string; orderCount: number; spent: number };
 
 export default function AdminCustomers() {
+  const can = useCan();
   const [q, setQ] = useState("");
   const [list, setList] = useState<C[] | null>(null);
   const [err, setErr] = useState("");
@@ -15,7 +18,7 @@ export default function AdminCustomers() {
   useEffect(() => { load(""); }, [load]);
 
   async function resetPw(c: C) {
-    if (!confirm(`Set a new temporary password for ${c.email}? Their old password stops working.`)) return;
+    if (!(await askConfirm({ title: "Reset password?", message: `A new temporary password will be set for ${c.email}. The old password stops working.`, confirmLabel: "Reset password" }))) return;
     setErr("");
     try { const r = await api<{ temporaryPassword: string }>(`/api/v1/admin/customers/${c.id}`, { method: "POST" }); setReset({ email: c.email, password: r.temporaryPassword }); }
     catch (e) { setErr(e instanceof Error ? e.message : "Could not reset"); }
@@ -49,7 +52,7 @@ export default function AdminCustomers() {
                   <td className="px-3 py-2">{c.orderCount}</td>
                   <td className="px-3 py-2">{formatPrice(c.spent)}</td>
                   <td className="px-3 py-2 text-xs">{new Date(c.createdAt).toLocaleDateString("en-GB")}</td>
-                  <td className="px-3 py-2 text-right">{c.role === "customer" && <button onClick={() => resetPw(c)} className="text-accent hover:underline">Reset password</button>}</td>
+                  <td className="px-3 py-2 text-right">{c.role === "customer" && can("customers.reset") && <button onClick={() => resetPw(c)} className="text-accent hover:underline">Reset password</button>}</td>
                 </tr>
               ))}
             </tbody>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api } from "@/lib/client/api";
+import { askConfirm } from "@/components/ConfirmDialog";
 
 type C = { id: string; name: string; nameBn: string | null; descriptionBn: string | null; slug: string; description: string | null; sortOrder: number; isActive: boolean };
 
@@ -27,7 +28,7 @@ export default function CategoriesAdmin() {
     load();
   }
   async function remove(c: C) {
-    if (!confirm(`Delete category "${c.name}"? Products stay but lose this category.`)) return;
+    if (!(await askConfirm({ title: "Delete category?", message: `"${c.name}" will be deleted. Its products stay but lose this category.`, confirmLabel: "Delete category", danger: true }))) return;
     await api(`/api/v1/admin/categories/${c.id}`, { method: "DELETE" }).catch((e) => setErr(e.message));
     load();
   }

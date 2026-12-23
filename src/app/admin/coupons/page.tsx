@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/client/api";
 import { formatPrice } from "@/lib/format";
+import { askConfirm } from "@/components/ConfirmDialog";
 
 type Coupon = { id: string; code: string; type: "percent" | "fixed"; value: number; minSubtotal: number; maxDiscount: number | null; maxUses: number | null; usedCount: number; expiresAt: string | null; isActive: boolean };
 const input = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand";
@@ -31,7 +32,7 @@ export default function AdminCoupons() {
     setBusy(false);
   }
   const toggle = (c: Coupon) => api(`/api/v1/admin/coupons/${c.id}`, { method: "PATCH", json: { isActive: !c.isActive } }).then(load).catch((e) => setErr(e.message));
-  const remove = (c: Coupon) => { if (confirm(`Delete coupon ${c.code}? Past orders keep their discount.`)) api(`/api/v1/admin/coupons/${c.id}`, { method: "DELETE" }).then(load).catch((e) => setErr(e.message)); };
+  const remove = async (c: Coupon) => { if (await askConfirm({ title: "Delete coupon?", message: `${c.code} will be deleted. Past orders keep their discount.`, confirmLabel: "Delete coupon", danger: true })) api(`/api/v1/admin/coupons/${c.id}`, { method: "DELETE" }).then(load).catch((e) => setErr(e.message)); };
 
   return (
     <div className="space-y-6">

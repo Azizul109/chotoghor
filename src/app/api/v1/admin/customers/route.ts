@@ -5,7 +5,7 @@ import { json, requireAdmin } from "@/lib/server/auth";
 const { users, orders } = schema;
 
 export async function GET(req: Request) {
-  const a = await requireAdmin(req);
+  const a = await requireAdmin(req, "customers.view");
   if (a instanceof Response) return a;
   const q = new URL(req.url).searchParams.get("q")?.trim().slice(0, 80);
   const like = q ? `%${q.replace(/[%_\\]/g, "\\$&")}%` : null;

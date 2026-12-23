@@ -88,8 +88,8 @@ await cust.getByLabel("Order number").fill(n1);
 await cust.getByLabel("Mobile number").first().fill("01788800001");
 await cust.getByRole("button", { name: "Track order" }).click();
 await cust.getByRole("button", { name: "Cancel this order" }).waitFor({ timeout: 15000 });
-cust.once("dialog", (d) => d.accept());
 await cust.getByRole("button", { name: "Cancel this order" }).click();
+await cust.getByRole("alertdialog").getByRole("button", { name: "Yes, cancel order" }).click();
 await cust.getByText("Your order has been cancelled.").waitFor({ timeout: 15000 });
 ck("customer cancels a pending order", (await cust.getByRole("button", { name: "Cancel this order" }).count()) === 0);
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { StatusBadge } from "@/components/StatusBadge";
+import { useCan } from "@/lib/client/adminAccess";
 import { api } from "@/lib/client/api";
 import { statuses } from "@/lib/order-status";
 import { formatPrice } from "@/lib/format";
@@ -16,6 +17,7 @@ type Res = { orders: O[]; total: number; page: number; pageSize: number; counts:
 
 function OrdersInner() {
   const initial = useSearchParams().get("status") ?? "";
+  const can = useCan();
   const [status, setStatus] = useState(initial);
   const [q, setQ] = useState("");
   const [term, setTerm] = useState("");
@@ -48,7 +50,7 @@ function OrdersInner() {
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Order no., name or phone" className="w-56 rounded-full border border-slate-300 px-4 py-2 text-sm" />
           <button className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white">Search</button>
         </form>
-        <a href={`/api/v1/admin/orders/export${status ? `?status=${status}` : ""}`} className="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-soft">Export CSV</a>
+        {can("orders.export") && <a href={`/api/v1/admin/orders/export${status ? `?status=${status}` : ""}`} className="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-soft">Export CSV</a>}
       </div>
 
       <div className="mt-4 flex gap-2 overflow-x-auto pb-1">

@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
 import { StatusBadge } from "@/components/StatusBadge";
+import { useCan } from "@/lib/client/adminAccess";
 import { api } from "@/lib/client/api";
 import { formatPrice } from "@/lib/format";
 import { statusLabel, transitions, type OrderStatus } from "@/lib/order-status";
+import { askConfirm } from "@/components/ConfirmDialog";
 
 type Order = {
   id: string; number: string; status: OrderStatus; paymentMethod: string; paymentStatus: string; customerName: string; phone: string; email: string | null;
@@ -20,6 +22,7 @@ const input = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm 
 
 export default function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const can = useCan();
   const [d, setD] = useState<Detail | null>(null);
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
@@ -33,7 +36,7 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
   useEffect(() => { load(); }, [load]);
 
   async function move(to: OrderStatus) {
-    if ((to === "cancelled" || to === "returned") && !confirm(`${verb[to]}? This cannot be undone.`)) return;
+    if ((to === "cancelled" || to === "returned") && !(await askConfirm({ title: `${verb[to]}?`, message: `Order ${d?.order.number}. This cannot be undone.`, confirmLabel: verb[to], danger: true }))) return;
     setBusy(true); setErr(""); setMsg("");
     try {
       await api(`/api/v1/admin/orders/${id}`, { method: "PATCH", json: { status: to, note, courierName: courier, trackingCode: tracking, restock } });
@@ -85,7 +88,7 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
         </section>
       </div>
 
-      <section className="rounded-xl border border-slate-200 p-4">
+      {can("orders.manage") && <section className="rounded-xl border border-slate-200 p-4">
         <h2 className="font-semibold text-brand">Update status</h2>
         {next.length === 0 ? <p className="mt-2 text-sm text-slate-500">This order is {o.status}; no further changes are possible.</p> : (
           <>
@@ -108,7 +111,7 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
         )}
         {err && <p role="alert" className="mt-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>}
         {msg && <p role="status" className="mt-3 rounded bg-green-50 px-3 py-2 text-sm text-green-800">{msg}</p>}
-      </section>
+      </section>}
 
       <section className="rounded-xl border border-slate-200 p-4">
         <h2 className="font-semibold text-brand">Timeline</h2>

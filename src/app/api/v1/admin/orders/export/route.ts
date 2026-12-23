@@ -11,7 +11,7 @@ const cell = (v: unknown) => {
 };
 
 export async function GET(req: Request) {
-  const a = await requireAdmin(req);
+  const a = await requireAdmin(req, "orders.export");
   if (a instanceof Response) return a;
   const status = new URL(req.url).searchParams.get("status");
   const db = getDb();

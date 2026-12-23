@@ -33,7 +33,7 @@ if (backup.version !== 1) throw new Error("Unknown backup version");
 const dry = process.argv.includes("--dry-run");
 if (dry) {
   // Read-only check: the file is intact and every table is present. Nothing is written.
-  for (const [name] of TABLES) console.log(`${name}: ${(backup.tables[name] ?? []).length} rows`);
+  for (const [name] of TABLES) console.log(`${name}: ${backup.tables[name] ? `${backup.tables[name].length} rows` : "NOT IN THIS FILE"}`);
   console.log("Dry run OK - backup file is readable.");
   process.exit(0);
 }
@@ -41,9 +41,10 @@ if (dry) {
 const db = drizzle(neon(url));
 for (const [name] of TABLES) {
   const [{ n }] = (await db.execute(sql.raw(`select count(*)::int as n from ${name}`))).rows as { n: number }[];
-  if (n > 0 && name !== "site_settings") throw new Error(`Table "${name}" is not empty (${n} rows). Restore only into a fresh database.`);
+  if (n > 0 && name !== "site_settings" && name !== "admin_roles") throw new Error(`Table "${name}" is not empty (${n} rows). Restore only into a fresh database.`);
 }
 await db.execute(sql`delete from site_settings`);
+await db.execute(sql`delete from admin_roles`); // the migration adds starter roles; the backup has the real ones
 
 const DATES = new Set(["createdAt", "updatedAt", "expiresAt"]);
 const revive = (row: Record<string, unknown>) => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, DATES.has(k) && typeof v === "string" ? new Date(v) : v]));

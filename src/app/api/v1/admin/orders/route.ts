@@ -7,7 +7,7 @@ const { orders, orderItems } = schema;
 const PAGE_SIZE = 20;
 
 export async function GET(req: Request) {
-  const a = await requireAdmin(req);
+  const a = await requireAdmin(req, "orders.view");
   if (a instanceof Response) return a;
   const url = new URL(req.url);
   const status = url.searchParams.get("status") as OrderStatus | null;

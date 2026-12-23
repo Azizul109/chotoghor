@@ -2,6 +2,15 @@ import { boolean, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, time
 
 export const userRole = pgEnum("user_role", ["customer", "admin"]);
 
+// A named set of permissions that the super admin gives to admins.
+export const adminRoles = pgTable("admin_roles", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull().unique(),
+  description: text("description"),
+  permissions: jsonb("permissions").$type<string[]>().notNull().default([]),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
   email: text("email").notNull().unique(),
@@ -9,6 +18,8 @@ export const users = pgTable("users", {
   name: text("name").notNull(),
   phone: text("phone"),
   role: userRole("role").notNull().default("customer"),
+  isSuperAdmin: boolean("is_super_admin").notNull().default(false),
+  roleId: uuid("role_id").references(() => adminRoles.id, { onDelete: "set null" }), // admins only
   security: jsonb("security").$type<{ q: string[]; a: string[] }>(), // password recovery questions; answers are hashed
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

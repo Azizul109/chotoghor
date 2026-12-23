@@ -20,6 +20,8 @@ Set these in Netlify (Site settings > Environment variables). Never commit them.
 3. Add products and images in the admin, then press **Publish site** so product pages are rebuilt.
 4. Place one test COD order, move it through confirm > pack > ship > deliver, then cancel a second one.
 
+The first admin created this way is the **super admin**. Other admins and their roles are managed in Admin > Admins & roles.
+
 ## 2b. Review before launch
 - **Policy pages** (`/shipping`, `/returns`, `/terms`, `/privacy`, `/payment-methods`, `/about`) contain sensible default wording, including a 7-day return window (`returnDays` in `src/config/site.ts`) and delivery times. Edit them to match what you will really do, and have a professional check the legal pages.
 - **Photos:** sample products use Wikimedia Commons photos (credits in `docs/IMAGE_CREDITS.md`). They show generic items, not your stock. Replace them with your own photos and delete the sample products before launch.

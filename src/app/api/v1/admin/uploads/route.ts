@@ -8,7 +8,7 @@ const body = z.object({
 });
 
 export async function POST(req: Request) {
-  const a = await requireAdmin(req);
+  const a = await requireAdmin(req, ["products.manage", "categories.manage"]);
   if (a instanceof Response) return a;
   if (!(await rateLimit(`upload:${a.sub}`, 120, 3600))) return json({ error: "Upload limit reached, try again later" }, 429);
   const parsed = body.safeParse(await req.json().catch(() => null));

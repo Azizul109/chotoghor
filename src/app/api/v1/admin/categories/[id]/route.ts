@@ -9,7 +9,7 @@ const { categories } = schema;
 type Ctx = { params: Promise<{ id: string }> };
 
 export async function PUT(req: Request, { params }: Ctx) {
-  const a = await requireAdmin(req);
+  const a = await requireAdmin(req, "categories.manage");
   if (a instanceof Response) return a;
   const { id } = await params;
   const parsed = categorySchema.safeParse(await req.json().catch(() => null));
@@ -28,7 +28,7 @@ export async function PUT(req: Request, { params }: Ctx) {
 }
 
 export async function DELETE(req: Request, { params }: Ctx) {
-  const a = await requireAdmin(req);
+  const a = await requireAdmin(req, "categories.manage");
   if (a instanceof Response) return a;
   const { id } = await params;
   const db = getDb();

@@ -6,13 +6,13 @@ import { couponSchema, firstIssue } from "@/lib/server/validation";
 const { coupons } = schema;
 
 export async function GET(req: Request) {
-  const a = await requireAdmin(req);
+  const a = await requireAdmin(req, "coupons.manage");
   if (a instanceof Response) return a;
   return json({ coupons: await getDb().select().from(coupons).orderBy(desc(coupons.createdAt)) });
 }
 
 export async function POST(req: Request) {
-  const a = await requireAdmin(req);
+  const a = await requireAdmin(req, "coupons.manage");
   if (a instanceof Response) return a;
   const parsed = couponSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return json({ error: firstIssue(parsed.error) }, 400);

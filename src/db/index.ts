@@ -1,9 +1,9 @@
 import { neon, neonConfig } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
+import { fetchWithRetry } from "./connect";
 import * as schema from "./schema";
 
-// Give up on a database that does not answer instead of leaving the customer waiting.
-neonConfig.fetchFunction = (url: string, init?: RequestInit) => fetch(url, { ...init, signal: AbortSignal.timeout(15_000) });
+neonConfig.fetchFunction = (url: string, init?: RequestInit) => fetchWithRetry(url, init);
 
 export function getDb() {
   const url = process.env.DATABASE_URL;

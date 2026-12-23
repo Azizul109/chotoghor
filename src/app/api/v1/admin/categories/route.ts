@@ -8,13 +8,13 @@ import { categorySchema, firstIssue } from "@/lib/server/validation";
 const { categories } = schema;
 
 export async function GET(req: Request) {
-  const a = await requireAdmin(req);
+  const a = await requireAdmin(req, ["categories.manage", "products.manage"]);
   if (a instanceof Response) return a;
   return json({ categories: await getDb().select().from(categories).orderBy(asc(categories.sortOrder), asc(categories.name)) });
 }
 
 export async function POST(req: Request) {
-  const a = await requireAdmin(req);
+  const a = await requireAdmin(req, "categories.manage");
   if (a instanceof Response) return a;
   const parsed = categorySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return json({ error: firstIssue(parsed.error) }, 400);

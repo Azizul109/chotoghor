@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/client/api";
 import { formatPrice } from "@/lib/format";
+import { askConfirm } from "@/components/ConfirmDialog";
 
 type P = { id: string; name: string; slug: string; price: number; stock: number; isActive: boolean; images: string[] };
 
@@ -15,7 +16,7 @@ export default function ProductsAdmin() {
   useEffect(() => { api<{ products: P[] }>("/api/v1/admin/products").then((d) => setRows(d.products)).catch((e) => setErr(e.message)); }, []);
 
   async function remove(p: P) {
-    if (!confirm(`Delete "${p.name}"? This cannot be undone.`)) return;
+    if (!(await askConfirm({ title: "Delete product?", message: `"${p.name}" will be deleted. This cannot be undone.`, confirmLabel: "Delete product", danger: true }))) return;
     try { await api(`/api/v1/admin/products/${p.id}`, { method: "DELETE" }); setRows((r) => r?.filter((x) => x.id !== p.id) ?? null); }
     catch (e) { setErr(e instanceof Error ? e.message : "Delete failed"); }
   }

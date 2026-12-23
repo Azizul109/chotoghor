@@ -1,7 +1,9 @@
+import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
 import { eq, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
+import { can, type Access, type Permission } from "@/lib/permissions";
 
 export const SESSION_COOKIE = "session";
 const MAX_AGE = 60 * 60 * 24 * 14; // 14 days
@@ -82,13 +84,34 @@ export async function findUserByEmail(email: string) {
   return u ?? null;
 }
 
-export async function requireAdmin(req: Request): Promise<Session | Response> {
+export type AdminSession = Session & Access & { roleName: string | null };
+
+/** The account's admin access as stored now, or null when it is not an admin. */
+export async function adminAccess(userId: string) {
+  const [u] = await getDb()
+    .select({ role: schema.users.role, isSuper: schema.users.isSuperAdmin, roleName: schema.adminRoles.name, permissions: schema.adminRoles.permissions })
+    .from(schema.users)
+    .leftJoin(schema.adminRoles, eq(schema.users.roleId, schema.adminRoles.id))
+    .where(eq(schema.users.id, userId))
+    .limit(1);
+  if (!u || u.role !== "admin") return null;
+  return { isSuper: u.isSuper, roleName: u.roleName, permissions: u.permissions ?? [] };
+}
+
+/** Every admin request states what it needs. "any" means any admin may call it. */
+export async function requireAdmin(req: Request, need: Permission | Permission[] | "any"): Promise<AdminSession | Response> {
   const s = await readSession(req);
   if (!s) return json({ error: "Not signed in" }, 401);
-  // Re-check the role in the database so a demoted admin loses access immediately.
-  const [u] = await getDb().select({ role: schema.users.role }).from(schema.users).where(eq(schema.users.id, s.sub)).limit(1);
-  if (!u || u.role !== "admin") return json({ error: "Admin access required" }, 403);
-  return s;
+  // Read from the database each time, so removed access stops working immediately.
+  const access = await adminAccess(s.sub);
+  if (!access) return json({ error: "Admin access required" }, 403);
+  if (need !== "any" && !can(access, ...[need].flat())) return json({ error: "Your role does not allow this" }, 403);
+  return { ...s, ...access };
+}
+
+export function temporaryPassword() {
+  const alphabet = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  return Array.from(randomBytes(10), (b) => alphabet[b % alphabet.length]).join("");
 }
 
 /** Shopping features (orders, wishlist, reviews) belong to customer accounts only. */

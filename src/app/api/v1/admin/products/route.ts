@@ -9,14 +9,14 @@ import { saveVariants } from "@/lib/server/variants";
 const { products } = schema;
 
 export async function GET(req: Request) {
-  const a = await requireAdmin(req);
+  const a = await requireAdmin(req, "products.manage");
   if (a instanceof Response) return a;
   const rows = await getDb().select().from(products).orderBy(desc(products.createdAt));
   return json({ products: rows });
 }
 
 export async function POST(req: Request) {
-  const a = await requireAdmin(req);
+  const a = await requireAdmin(req, "products.manage");
   if (a instanceof Response) return a;
   const parsed = productSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return json({ error: firstIssue(parsed.error) }, 400);

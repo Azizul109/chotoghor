@@ -5,7 +5,7 @@ import { json, requireAdmin } from "@/lib/server/auth";
 const { reviews, users, products } = schema;
 
 export async function GET(req: Request) {
-  const a = await requireAdmin(req);
+  const a = await requireAdmin(req, "reviews.manage");
   if (a instanceof Response) return a;
   const status = new URL(req.url).searchParams.get("status");
   const q = getDb()
