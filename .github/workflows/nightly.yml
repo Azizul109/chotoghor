@@ -1,30 +1,36 @@
 name: Nightly backup and keep-alive
 
 # 1. Backs up the database to the private "backups" Supabase bucket (14 newest kept).
-# 2. Calls /api/health so the free Neon and Supabase projects never go idle (Supabase pauses
-#    projects after a week without activity).
-# Add these repository secrets: DATABASE_URL, SUPABASE_URL, SUPABASE_SECRET_KEY, SITE_URL.
+#    The upload and listing also count as Supabase activity, so the free project is not paused.
+# 2. Once the site is deployed, calls /api/health to check it (skipped while SITE_URL is unset).
+# Add these repository secrets: DATABASE_URL, SUPABASE_URL, SUPABASE_SECRET_KEY, and later SITE_URL.
+# GitHub runs schedules only from the default branch, so this file must be there.
 on:
   schedule:
-    - cron: "17 20 * * *" # 02:17 Bangladesh time
+    - cron: "17 8,20 * * *" # 14:17 and 02:17 Bangladesh time
   workflow_dispatch:
 
 jobs:
   backup:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      SITE_URL: ${{ secrets.SITE_URL }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: dev # the code lives on dev; change to main after merging
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - name: Back up database
-        run: npm run backup
+        run: npm run backup || { sleep 60; npm run backup; }
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-      - name: Keep-alive health check
-        run: curl --fail --silent --show-error --retry 3 --max-time 30 "${{ secrets.SITE_URL }}/api/health"
+      - name: Site health check
+        if: ${{ env.SITE_URL != '' }}
+        run: curl --fail --silent --show-error --retry 3 --max-time 30 "$SITE_URL/api/health"

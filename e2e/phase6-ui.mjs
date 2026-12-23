@@ -18,7 +18,7 @@ const A = (await api("POST", "/api/v1/auth/login", { email: process.env.ADMIN_EM
 await api("PUT", "/api/v1/admin/settings/store", { ordersPaused: false, message: "We are not taking new orders right now. Please check back soon." }, A); // a failed earlier run may have left orders paused
 for (const r of (await api("GET", "/api/v1/admin/reviews", null, A)).data.reviews ?? []) if (r.customer.startsWith("ZZ")) await api("DELETE", `/api/v1/admin/reviews/${r.id}`, null, A); // leftovers from earlier runs
 const email = `zz-ui-${stamp}@test.local`;
-const U = (await api("POST", "/api/v1/auth/register", { name: "ZZ Buyer", email, password: "password-one" })).cookie;
+const U = (await api("POST", "/api/v1/auth/register", { name: "ZZ Buyer", phone: "01712345678", q1: "school", a1: "Test School", q2: "pet", a2: "Tommy", email, password: "password-one" })).cookie;
 const code = `ZZUI${stamp}`.toUpperCase();
 await api("POST", "/api/v1/admin/coupons", { code, type: "fixed", value: 50, minSubtotal: 0, isActive: true }, A);
 const prod = (await (await fetch(process.env.NEXT_PUBLIC_CATALOG_URL)).json()).products.find((p) => p.slug === "soft-plush-teddy-bear");

@@ -11,7 +11,8 @@ import { site } from "@/config/site";
 import { getProductBySlug, getProducts } from "@/lib/catalog";
 import { Pick, T } from "@/lib/i18n";
 
-export const dynamicParams = false;
+// Pages added after the last build are created on first visit, and refreshed every 5 minutes.
+export const revalidate = 300;
 
 export async function generateStaticParams() {
   return (await getProducts()).map((p) => ({ slug: p.slug }));

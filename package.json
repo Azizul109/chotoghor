@@ -17,6 +17,7 @@
     "admin:create": "node --env-file-if-exists=.env.local --import tsx scripts/create-admin.mts",
     "e2e": "node --env-file-if-exists=.env.local e2e/shop-flow.mjs",
     "backup": "node --env-file-if-exists=.env.local --import tsx scripts/backup.mts",
+    "backup:images": "node --env-file-if-exists=.env.local --import tsx scripts/download-images.mts",
     "restore": "node --env-file-if-exists=.env.local --import tsx scripts/restore.mts",
     "e2e:admin": "node --env-file-if-exists=.env.local e2e/admin-orders.mjs",
     "e2e:phase6": "node --env-file-if-exists=.env.local e2e/phase6-api.mjs",

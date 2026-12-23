@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { districts, normalizePhone } from "@/lib/delivery";
+import { QUESTION_IDS, normalizeAnswer } from "@/lib/security";
 
 // Product/category images must live in our own storage bucket (blocks hot-linking or tracking pixels).
 function storageHost() {
@@ -11,12 +12,32 @@ const ownImage = z.string().url().max(500).refine((u) => {
   try { const x = new URL(u); return x.protocol === "https:" && x.host === host && x.pathname.startsWith("/storage/v1/object/public/"); } catch { return false; }
 }, "Images must be uploaded through the admin (own storage only)");
 
+const mobile = z.string().trim().transform((v, ctx) => {
+  const n = normalizePhone(v);
+  if (!n) ctx.addIssue({ code: "custom", message: "Enter a valid Bangladeshi mobile number (01XXXXXXXXX)" });
+  return n ?? "";
+});
+const answer = z.string().max(60).refine((v) => normalizeAnswer(v).length >= 2, "Answer both security questions");
+const questions = { q1: z.enum(QUESTION_IDS), a1: answer, q2: z.enum(QUESTION_IDS), a2: answer };
+const different = (d: { q1: string; q2: string }) => d.q1 !== d.q2;
+const differentMessage = { message: "Choose two different questions", path: ["q2"] };
+
+export const securitySchema = z.object({ currentPassword: z.string().min(1, "Enter your current password").max(100), phone: mobile, ...questions }).refine(different, differentMessage);
+
+export const forgotSchema = z.object({ email: z.string().trim().toLowerCase().email().max(200), phone: mobile });
+
+export const resetSchema = forgotSchema.extend({
+  answers: z.array(z.string().max(60)).length(2),
+  password: z.string().min(8, "Password must be at least 8 characters").max(100),
+});
+
 export const registerSchema = z.object({
   name: z.string().trim().min(2).max(80),
   email: z.string().trim().toLowerCase().email().max(200),
-  phone: z.string().trim().regex(/^(\+?88)?01[3-9]\d{8}$/, "Enter a valid Bangladeshi mobile number").optional().or(z.literal("")),
+  phone: mobile,
   password: z.string().min(8, "Password must be at least 8 characters").max(100),
-});
+  ...questions,
+}).refine(different, differentMessage);
 
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(200),
@@ -99,6 +120,7 @@ export const orderSchema = z.object({
   district: z.enum(districts),
   note: z.string().trim().max(300).optional().or(z.literal("")).transform((v) => v || null),
   paymentMethod: z.enum(["cod", "sslcommerz"]).default("cod"),
+  requestId: z.string().regex(/^[a-f0-9-]{16,64}$/).optional(),
   couponCode: z.string().trim().max(40).optional().or(z.literal("")).transform((v) => (v ? v.toUpperCase().replace(/\s+/g, "") : null)),
 });
 

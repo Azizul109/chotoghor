@@ -11,7 +11,7 @@ const admin = await call("POST", "/api/v1/auth/login", { email: process.env.ADMI
 const A = admin.cookie;
 const stamp = Date.now().toString(36);
 const email = `zz-${stamp}@test.local`;
-const reg = await call("POST", "/api/v1/auth/register", { name: "ZZ Reviewer", email, password: "password-one" });
+const reg = await call("POST", "/api/v1/auth/register", { name: "ZZ Reviewer", phone: "01712345678", q1: "school", a1: "Test School", q2: "pet", a2: "Tommy", email, password: "password-one" });
 const U = reg.cookie;
 ck("customer registered", reg.status === 201 || reg.status === 200, String(reg.status));
 

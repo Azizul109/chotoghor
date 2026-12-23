@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { normalizePhone } from "@/lib/delivery";
@@ -24,7 +25,7 @@ export async function POST(req: Request) {
 
   try {
     await changeOrderStatus({ orderId: order.id, to: "cancelled", note: "Cancelled by customer" });
-    await refreshCatalog(); // stock came back
+    after(refreshCatalog); // stock came back
     return json({ ok: true });
   } catch (e) {
     if (e instanceof OrderError) return json({ error: e.message }, e.status);

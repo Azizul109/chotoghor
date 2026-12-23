@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api } from "@/lib/client/api";
+import { api, type ApiError } from "@/lib/client/api";
+import { checkoutId, clearCheckoutId } from "@/lib/client/checkoutId";
 import { useUser } from "@/lib/client/user";
 import { cart, itemKey, useCart } from "@/lib/client/cart";
 import { saveRecentOrder } from "@/lib/client/recentOrders";
@@ -51,20 +52,25 @@ export default function CheckoutPage() {
     setBusy(true); setError("");
     const f = new FormData(e.currentTarget);
     const phone = String(f.get("phone"));
+    const lines = items.map((i) => ({ productId: i.productId, variantId: i.variantId ?? null, quantity: i.quantity }));
+    const requestId = checkoutId([lines, f.get("name"), phone, f.get("address"), district, coupon?.code ?? ""]);
     try {
       const res = await api<{ order: { number: string; total: number } }>("/api/v1/orders", {
         method: "POST",
         json: {
-          items: items.map((i) => ({ productId: i.productId, variantId: i.variantId ?? null, quantity: i.quantity })),
+          items: lines, requestId,
           customerName: f.get("name"), phone, email: f.get("email") || "", address: f.get("address"),
           district, note: f.get("note") || "", paymentMethod: "cod", couponCode: coupon?.code ?? "",
         },
       });
       saveRecentOrder({ number: res.order.number, phone, total: res.order.total, placedAt: new Date().toISOString() });
+      clearCheckoutId();
       cart.clear();
       router.push(`/order?n=${encodeURIComponent(res.order.number)}&placed=1`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("Could not place your order", "অর্ডার করা যায়নি"));
+      const message = err instanceof Error ? err.message : t("Could not place your order", "অর্ডার করা যায়নি");
+      const safe = (err as ApiError).retryable ? t(" It is safe to press Place order again: you will not be ordered twice.", " আবার \"অর্ডার করুন\" চাপলে সমস্যা নেই: অর্ডার দুইবার হবে না।") : "";
+      setError(message + safe);
       setBusy(false);
     }
   }

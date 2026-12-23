@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   if (!parsed.success) return json({ error: firstIssue(parsed.error) }, 400);
   const { email, password } = parsed.data;
 
-  const okIp = await rateLimit(`login-ip:${clientIp(req)}`, 30, 900);
+  const okIp = await rateLimit(`login-ip:${clientIp(req)}`, 100, 900);
   const okEmail = await rateLimit(`login-email:${email}`, 8, 900);
   if (!okIp || !okEmail) return json({ error: "Too many attempts. Try again in a few minutes." }, 429);
 
@@ -20,5 +20,5 @@ export async function POST(req: Request) {
   if (!user || !valid) return json({ error: "Incorrect email or password" }, 401);
 
   const token = await signSession({ sub: user.id, role: user.role, name: user.name, email: user.email });
-  return json({ token, user: { id: user.id, name: user.name, email: user.email, role: user.role } }, 200, sessionCookie(token));
+  return json({ token, user: { id: user.id, name: user.name, email: user.email, role: user.role }, needsSecurity: user.role === "customer" && !user.security }, 200, sessionCookie(token));
 }

@@ -8,7 +8,7 @@ const body = z.object({ code: z.string().trim().min(1).max(40), subtotal: z.numb
 
 // Preview only: the real check (and use count) happens again, atomically, when the order is placed.
 export async function POST(req: Request) {
-  if (!(await rateLimit(`coupon:${clientIp(req)}`, 30, 600))) return json({ error: "Too many tries. Please wait a few minutes." }, 429);
+  if (!(await rateLimit(`coupon:${clientIp(req)}`, 150, 600))) return json({ error: "Too many tries. Please wait a few minutes." }, 429);
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return json({ error: "Enter a coupon code" }, 400);
   const code = normalizeCode(parsed.data.code);

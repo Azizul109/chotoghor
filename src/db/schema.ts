@@ -9,6 +9,7 @@ export const users = pgTable("users", {
   name: text("name").notNull(),
   phone: text("phone"),
   role: userRole("role").notNull().default("customer"),
+  security: jsonb("security").$type<{ q: string[]; a: string[] }>(), // password recovery questions; answers are hashed
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -94,6 +95,7 @@ export const orders = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     number: text("number").notNull().unique(),
+    requestId: text("request_id").unique(), // one per checkout attempt, so a retry cannot order twice
     userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
     status: orderStatus("status").notNull().default("pending"),
     paymentMethod: paymentMethod("payment_method").notNull(),

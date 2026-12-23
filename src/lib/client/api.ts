@@ -1,14 +1,40 @@
 export type ApiUser = { id: string; name: string; email: string; role: "customer" | "admin" };
 
+const TIMEOUT_MS = 30_000;
+
+function say(en: string, bn: string) {
+  try { return localStorage.getItem("lang") === "bn" ? bn : en; } catch { return en; }
+}
+
+/** `retryable` marks failures where we cannot tell whether the server did the work. */
+export type ApiError = Error & { status?: number; retryable?: boolean };
+
+const offline = (): ApiError => Object.assign(new Error(say("Could not reach the shop. Check your internet connection and try again.", "দোকানের সাথে যোগাযোগ করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।")), { retryable: true });
+
 export async function api<T = unknown>(path: string, init?: RequestInit & { json?: unknown }): Promise<T> {
-  const res = await fetch(path, {
-    ...init,
-    headers: { ...(init?.json !== undefined ? { "Content-Type": "application/json" } : {}), ...init?.headers },
-    body: init?.json !== undefined ? JSON.stringify(init.json) : init?.body,
-    credentials: "same-origin",
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error((data as { error?: string }).error ?? `Request failed (${res.status})`), { status: res.status });
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), TIMEOUT_MS);
+  let res: Response;
+  let data: unknown;
+  try {
+    res = await fetch(path, {
+      ...init,
+      headers: { ...(init?.json !== undefined ? { "Content-Type": "application/json" } : {}), ...init?.headers },
+      body: init?.json !== undefined ? JSON.stringify(init.json) : init?.body,
+      credentials: "same-origin",
+      signal: stop.signal,
+    });
+    data = await res.json().catch(() => null);
+  } catch {
+    throw offline();
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!res.ok) {
+    const message = (data as { error?: string } | null)?.error ?? say("The shop is having trouble right now. Please try again in a minute.", "দোকানে এই মুহূর্তে সমস্যা হচ্ছে। এক মিনিট পরে আবার চেষ্টা করুন।");
+    throw Object.assign(new Error(message), { status: res.status, retryable: res.status >= 500 });
+  }
+  if (data === null) throw offline(); // the reply was cut off
   return data as T;
 }
 

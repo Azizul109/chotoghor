@@ -5,7 +5,8 @@ import { ProductBrowser } from "@/components/ProductBrowser";
 import { buildSnapshot, getCategories } from "@/lib/catalog";
 import { Pick } from "@/lib/i18n";
 
-export const dynamicParams = false;
+// Pages added after the last build are created on first visit, and refreshed every 5 minutes.
+export const revalidate = 300;
 
 export async function generateStaticParams() {
   return (await getCategories()).map((c) => ({ slug: c.slug }));

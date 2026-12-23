@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { SecurityFields } from "@/components/SecurityFields";
 import { api, type ApiUser } from "@/lib/client/api";
 import { setUser } from "@/lib/client/user";
 import { useLang } from "@/lib/i18n";
 import { statusLabelBn } from "@/lib/order-status";
 
-type Profile = ApiUser & { phone: string | null; createdAt: string };
+type Profile = ApiUser & { phone: string | null; createdAt: string; securityQuestions: string[] | null };
 type Order = { number: string; status: string; total: number; createdAt: string; items: { name: string; quantity: number }[] };
 const input = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand";
 
@@ -30,6 +31,36 @@ function ChangePassword() {
         {msg && <p role="status" className={`rounded px-3 py-2 text-sm sm:col-span-2 ${msg.ok ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"}`}>{msg.text}</p>}
         <div className="sm:col-span-2"><button disabled={busy} className="rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{busy ? t("Saving...", "সেভ হচ্ছে...") : t("Change password", "পাসওয়ার্ড পরিবর্তন")}</button></div>
       </form>
+    </section>
+  );
+}
+
+function SecurityQuestions({ phone, questions }: { phone: string | null; questions: string[] | null }) {
+  const { t } = useLang();
+  const [set, setSet] = useState(!!questions);
+  const [open, setOpen] = useState(!questions);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null); const [busy, setBusy] = useState(false);
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); setBusy(true); setMsg(null);
+    try {
+      await api("/api/v1/account/security", { method: "PUT", json: Object.fromEntries(new FormData(e.currentTarget)) });
+      setSet(true); setOpen(false); setMsg({ ok: true, text: t("Security questions saved.", "নিরাপত্তা প্রশ্ন সেভ হয়েছে।") });
+    } catch (err) { setMsg({ ok: false, text: err instanceof Error ? err.message : t("Could not save", "সেভ করা যায়নি") }); }
+    setBusy(false);
+  }
+  return (
+    <section id="security" className={`rounded-xl border p-5 ${set ? "border-slate-200" : "border-amber-300 bg-amber-50"}`}>
+      <h2 className="font-semibold">{t("Password recovery", "পাসওয়ার্ড পুনরুদ্ধার")}</h2>
+      {!set && <p className="mt-1 text-sm text-amber-900">{t("Set your security questions now. Without them you cannot reset a forgotten password yourself.", "এখনই নিরাপত্তা প্রশ্ন সেট করুন। না করলে পাসওয়ার্ড ভুলে গেলে নিজে রিসেট করতে পারবেন না।")}</p>}
+      {open ? (
+        <form onSubmit={submit} className="mt-3 space-y-3">
+          <label className="block text-sm font-medium">{t("Mobile number", "মোবাইল নম্বর")}<input name="phone" defaultValue={phone ?? ""} required inputMode="tel" placeholder="01XXXXXXXXX" className={input} /></label>
+          <SecurityFields initial={questions} />
+          <label className="block text-sm font-medium">{t("Current password", "বর্তমান পাসওয়ার্ড")}<input name="currentPassword" type="password" required autoComplete="current-password" className={input} /></label>
+          <button disabled={busy} className="rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{busy ? t("Saving...", "সেভ হচ্ছে...") : t("Save questions", "প্রশ্ন সেভ করুন")}</button>
+        </form>
+      ) : <button type="button" onClick={() => setOpen(true)} className="mt-2 text-sm text-accent hover:underline">{t("Change security questions", "নিরাপত্তা প্রশ্ন পরিবর্তন করুন")}</button>}
+      {msg && <p role="status" className={`mt-3 rounded px-3 py-2 text-sm ${msg.ok ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"}`}>{msg.text}</p>}
     </section>
   );
 }
@@ -94,6 +125,7 @@ export default function AccountOverview() {
           <div className="sm:col-span-2"><button disabled={busy} className="rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{busy ? t("Saving...", "সেভ হচ্ছে...") : t("Save changes", "পরিবর্তন সেভ করুন")}</button></div>
         </form>
       </section>
+      {p.role !== "admin" && <SecurityQuestions phone={p.phone} questions={p.securityQuestions} />}
       <ChangePassword />
     </div>
   );

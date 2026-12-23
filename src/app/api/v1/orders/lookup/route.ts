@@ -7,7 +7,7 @@ import { orderDetail } from "@/lib/server/order-views";
 // Order lookup. Allowed when you are signed in as the order's owner, otherwise it needs
 // the order number AND the phone used when ordering.
 export async function GET(req: Request) {
-  if (!(await rateLimit(`lookup:${clientIp(req)}`, 30, 900))) return json({ error: "Too many lookups. Try again in a few minutes." }, 429);
+  if (!(await rateLimit(`lookup:${clientIp(req)}`, 150, 900))) return json({ error: "Too many lookups. Try again in a few minutes." }, 429);
   const url = new URL(req.url);
   const number = (url.searchParams.get("number") ?? "").trim().toUpperCase();
   const phone = normalizePhone(url.searchParams.get("phone") ?? "");

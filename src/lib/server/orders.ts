@@ -23,6 +23,7 @@ export type NewOrder = {
   note: string | null;
   paymentMethod: "cod" | "sslcommerz";
   couponCode?: string | null;
+  requestId?: string | null;
 };
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -42,7 +43,16 @@ function orderNumber() {
 export async function createOrder(input: NewOrder) {
   const delivery = await getDeliverySettings();
   const { db, close } = getTxDb();
+  // The order already saved for this checkout attempt, if any.
+  const alreadyPlaced = async () => {
+    if (!input.requestId) return null;
+    const [order] = await db.select().from(orders).where(eq(orders.requestId, input.requestId)).limit(1);
+    if (!order || order.phone !== input.phone) return null;
+    return { order, items: await db.select().from(orderItems).where(eq(orderItems.orderId, order.id)) };
+  };
   try {
+    const placed = await alreadyPlaced();
+    if (placed) return placed;
     for (let attempt = 0; ; attempt++) {
       try {
         return await db.transaction(async (tx) => {
@@ -96,6 +106,7 @@ export async function createOrder(input: NewOrder) {
             .insert(orders)
             .values({
               number: orderNumber(),
+              requestId: input.requestId ?? null,
               userId: input.userId,
               paymentMethod: input.paymentMethod,
               customerName: input.customerName,
@@ -117,6 +128,9 @@ export async function createOrder(input: NewOrder) {
           return { order, items: lines };
         });
       } catch (e) {
+        // Two copies of the same submission at once: the other one won, so answer with its order.
+        const twin = await alreadyPlaced();
+        if (twin) return twin;
         // Order-number collision (extremely rare): retry with a new number.
         const code = (e as { code?: string; cause?: { code?: string } }).code ?? (e as { cause?: { code?: string } }).cause?.code;
         if (code === "23505" && attempt < 3) continue;

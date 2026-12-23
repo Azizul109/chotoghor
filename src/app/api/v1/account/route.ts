@@ -5,7 +5,7 @@ import { normalizePhone } from "@/lib/delivery";
 import { json, readSession, signSession, sessionCookie } from "@/lib/server/auth";
 import { firstIssue } from "@/lib/server/validation";
 
-const profile = (u: typeof schema.users.$inferSelect) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, role: u.role, createdAt: u.createdAt });
+const profile = (u: typeof schema.users.$inferSelect) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, role: u.role, createdAt: u.createdAt, securityQuestions: u.security?.q ?? null });
 
 export async function GET(req: Request) {
   const s = await readSession(req);
@@ -28,6 +28,10 @@ export async function PATCH(req: Request) {
   if (parsed.data.phone) {
     phone = normalizePhone(parsed.data.phone);
     if (!phone) return json({ error: "Enter a valid Bangladeshi mobile number (01XXXXXXXXX)" }, 400);
+  }
+  if (!phone) {
+    const [cur] = await getDb().select({ security: schema.users.security }).from(schema.users).where(eq(schema.users.id, s.sub)).limit(1);
+    if (cur?.security) return json({ error: "Keep a mobile number: it is needed to recover your password" }, 400);
   }
   const [u] = await getDb().update(schema.users).set({ name: parsed.data.name, phone }).where(eq(schema.users.id, s.sub)).returning();
   if (!u) return json({ error: "Account not found" }, 404);

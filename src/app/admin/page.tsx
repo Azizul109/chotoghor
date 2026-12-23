@@ -13,6 +13,7 @@ type Stats = {
   daily: { day: string; orders: number; sales: number }[];
   lowStock: { id: string; name: string; stock: number }[];
   deliveredRevenue: number;
+  newOrders: { id: string; number: string; createdAt: string; customerName: string; phone: string; address: string; district: string; note: string | null; total: number; items: { name: string; quantity: number }[] }[];
 };
 type Usage = { usedBytes: number; limitBytes: number; files: number };
 
@@ -21,8 +22,14 @@ export default function AdminHome() {
   const [usage, setUsage] = useState<Usage | null>(null);
   const [err, setErr] = useState("");
   useEffect(() => {
-    api<Stats>("/api/v1/admin/stats").then(setS).catch((e) => setErr(e.message));
+    const load = () => api<Stats>("/api/v1/admin/stats").then((d) => { setS(d); setErr(""); }).catch((e) => setErr(e.message));
+    load();
     api<Usage>("/api/v1/admin/storage").then(setUsage).catch(() => {});
+    // New orders appear without a reload: when you return to the tab, and every 5 minutes while it is open.
+    const refresh = () => { if (document.visibilityState === "visible") load(); };
+    const timer = setInterval(refresh, 5 * 60_000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", refresh); };
   }, []);
 
   const pct = usage ? Math.min(100, (usage.usedBytes / usage.limitBytes) * 100) : 0;
@@ -41,6 +48,27 @@ export default function AdminHome() {
         <Link href="/admin/orders?status=pending" className="block rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900 hover:bg-amber-100">
           <b>{pending} new order{pending === 1 ? "" : "s"}</b> waiting to be confirmed &rarr;
         </Link>
+      )}
+
+      {s && s.newOrders.length > 0 && (
+        <section className={card}>
+          <h2 className="font-semibold">New orders to confirm</h2>
+          <ul className="mt-2 divide-y divide-slate-100 text-sm">
+            {s.newOrders.map((o) => (
+              <li key={o.id} className="py-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <Link href={`/admin/orders/${o.id}`} className="font-mono font-semibold text-accent hover:underline">{o.number}</Link>
+                  <span className="text-slate-500">{new Date(o.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Dhaka" })}</span>
+                  <b className="text-brand">{formatPrice(o.total)}</b>
+                </div>
+                <p>{o.customerName} · <a href={`tel:${o.phone}`} className="text-accent hover:underline">{o.phone}</a></p>
+                <p className="text-slate-600">{o.address}, {o.district}</p>
+                <p className="text-slate-600">{o.items.map((i) => `${i.name} x ${i.quantity}`).join(", ")}</p>
+                {o.note && <p className="text-amber-700">Note: {o.note}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <div className="grid gap-4 sm:grid-cols-3">
