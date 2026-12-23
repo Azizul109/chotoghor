@@ -102,6 +102,8 @@ export async function createImageUpload(contentType: string, size: number) {
 }
 
 export async function deleteImages(urlsOrPaths: string[]) {
+  // Set on a developer computer that shares storage with the live shop, so it never removes a live photo.
+  if (process.env.KEEP_STORED_IMAGES === "true") return;
   const { bucket, url } = env();
   const prefix = `${url.replace(/\/$/, "")}/storage/v1/object/public/${bucket}/`;
   const paths = urlsOrPaths.filter((u) => u.startsWith(prefix)).map((u) => u.slice(prefix.length));
