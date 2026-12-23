@@ -18,6 +18,9 @@ export const metadata: Metadata = {
   openGraph: { siteName: site.name, type: "website", locale: "en_BD" },
 };
 
+// Pages built ahead of time pick up new products and categories within 5 minutes, without a redeploy.
+export const revalidate = 300;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={brandBn.variable}>
